@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
-import { messageOf } from "../../src/cli/spec-parts.ts";
+import { messageOf } from "../../src/spec/spec-parts.ts";
 import { PartDefect } from "../../src/engine/services.ts";
 import { probeTests, probeWorkflowCommands, TestProber } from "../../src/do/find-tests.ts";
 import { ai, command, implement, review, rounds, tests, workflow } from "../../src/do/kit.ts";

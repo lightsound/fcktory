@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { isWithin } from "../sandbox/spec.ts";
 import type { RunnerOptions } from "../tools/snapshot-runner.ts";
 import type { LiveConfig } from "./live.ts";
-import type { MachineInput } from "./spec-parts.ts";
+import type { MachineInput } from "../spec/spec-parts.ts";
 
 /*
  * What the runner of checks is given, in a run and in what `fcktory do plan` tries out before one:

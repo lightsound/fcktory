@@ -55,7 +55,7 @@ import {
 } from "../do/workflow-store.ts";
 import type { RoleBinding } from "../ir/types.ts";
 import { inline, oneLine, shownJson, unhidden } from "../surface/name.ts";
-import { refuse } from "./spec-parts.ts";
+import { refuse } from "../spec/spec-parts.ts";
 
 /*
  * `fcktory do flow` CLI surface: check, add, list, show, remove, and undo, plus Mermaid diagram,

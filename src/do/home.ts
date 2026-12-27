@@ -7,7 +7,7 @@ import { Effect } from "effect";
 import type { CliError } from "effect/cli";
 import { comesThrough } from "../cli/comes-through.ts";
 import { prepareDirs, type LiveConfig } from "../cli/live.ts";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { canonicalizeWithMissingTail } from "../sandbox/paths.ts";
 import { isWithin } from "../sandbox/spec.ts";
 import { inline } from "../surface/name.ts";

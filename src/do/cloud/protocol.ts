@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Effect, Schema, Struct } from "effect";
 import type { CliError } from "effect/cli";
-import { BUN_VERSION, refuse } from "../../cli/spec-parts.ts";
+import { BUN_VERSION, refuse } from "../../spec/spec-parts.ts";
 import { canonicalJson } from "../../ir/dsl.ts";
 import { unhidden } from "../../surface/name.ts";
 import { RepoSettingsSchema } from "../settings.ts";

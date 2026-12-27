@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { Effect } from "effect";
 import type { CliError } from "effect/cli";
-import { refuse } from "../../cli/spec-parts.ts";
+import { refuse } from "../../spec/spec-parts.ts";
 
 const MAX_BYTES = 64 * 2 ** 20;
 

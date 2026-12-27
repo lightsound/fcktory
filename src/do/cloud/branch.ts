@@ -3,7 +3,7 @@ import { createReadStream, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Effect } from "effect";
 import type { CliError } from "effect/cli";
-import { messageOf, refuse } from "../../cli/spec-parts.ts";
+import { messageOf, refuse } from "../../spec/spec-parts.ts";
 import { assessTreeRisk } from "../../gate/desk.ts";
 import { inline, oneLine } from "../../surface/name.ts";
 import { nestedGitEntries } from "../../tree/git-args.ts";

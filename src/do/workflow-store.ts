@@ -17,7 +17,7 @@ import {
 import { dirname, join } from "node:path";
 import { Effect, Schema } from "effect";
 import type { CliError } from "effect/cli";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { inline, unhidden } from "../surface/name.ts";
 import type { Recipe } from "./kit.ts";
 import { decodeRecipe, isValidCustomRecipeName, recipeDigest } from "./recipe.ts";

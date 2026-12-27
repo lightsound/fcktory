@@ -18,7 +18,7 @@ import { DatabaseSync } from "node:sqlite";
 import { pipeline } from "node:stream/promises";
 import { Console, Effect, Schema } from "effect";
 import type { CliError } from "effect/cli";
-import { candidatesOf, messageOf, refuse } from "../../cli/spec-parts.ts";
+import { candidatesOf, messageOf, refuse } from "../../spec/spec-parts.ts";
 import { inline, oneLine, unhidden } from "../../surface/name.ts";
 import {
   type CloudEye,

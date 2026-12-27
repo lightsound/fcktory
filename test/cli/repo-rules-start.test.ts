@@ -7,7 +7,7 @@ import { Effect, Exit, Layer } from "effect";
 import { rulesText } from "../../src/cli/repo-rules.ts";
 import { startFromSpec } from "../../src/cli/live-ship.ts";
 import { readRunSpec } from "../../src/cli/run-spec.ts";
-import { readReplaySpec } from "../../src/cli/spec-parts.ts";
+import { readReplaySpec } from "../../src/spec/spec-parts.ts";
 import { ToolRunner } from "../../src/engine/services.ts";
 import { bellsLayer, readRunEvents } from "../../src/store/events.ts";
 import { layer as storeLayer } from "../../src/store/sql.ts";

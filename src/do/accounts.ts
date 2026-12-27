@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Clock, Duration, Effect, Option, Result } from "effect";
 import type { CliError } from "effect/cli";
-import { candidatesOf, messageOf, refuse } from "../cli/spec-parts.ts";
+import { candidatesOf, messageOf, refuse } from "../spec/spec-parts.ts";
 import type { RoleBinding } from "../ir/types.ts";
 import { inline, oneLine } from "../surface/name.ts";
 import { readDoPlan } from "./plan-store.ts";

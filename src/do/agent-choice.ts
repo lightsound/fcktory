@@ -1,4 +1,4 @@
-import { candidatesOf } from "../cli/spec-parts.ts";
+import { candidatesOf } from "../spec/spec-parts.ts";
 import type { Cast, RoleBinding } from "../ir/types.ts";
 import { inline, oneLine } from "../surface/name.ts";
 import type { AgentCli, AgentsReport } from "./agents.ts";

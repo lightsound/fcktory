@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { renderTerminalQr } from "../stream/qr.ts";
 import { clearStoredSessions } from "../stream/session.ts";
 import { startViewerServer } from "../stream/viewer.ts";
-import { refuse } from "./spec-parts.ts";
+import { refuse } from "../spec/spec-parts.ts";
 
 const dbFlag = Flag.String("db").pipe(
   Flag.withDescription("Path to SQLite database file (takes precedence over --state-dir)"),

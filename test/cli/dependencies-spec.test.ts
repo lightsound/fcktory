@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { runnerOptions } from "../../src/cli/runner-options.ts";
 import { RunRefused } from "../../src/engine/start.ts";
 import { whyStopped } from "../../src/cli/machine.ts";
-import { machineOf } from "../../src/cli/spec-parts.ts";
+import { machineOf } from "../../src/spec/spec-parts.ts";
 
 /* What a spec says its checks' packages are installed with (docs/design/deps-store.md §15). */
 

@@ -85,7 +85,7 @@ import {
   recordedCast,
   refuse,
   resendingStep,
-} from "./spec-parts.ts";
+} from "../spec/spec-parts.ts";
 
 /*
  * `fcktory replay` (docs/design/m4-council-replay.md §4): says what running a case again with

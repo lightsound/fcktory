@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Context, Effect } from "effect";
 import type { RunSpecInput } from "../../cli/run-spec.ts";
-import { messageOf } from "../../cli/spec-parts.ts";
+import { messageOf } from "../../spec/spec-parts.ts";
 import { planOf } from "../../engine/plan.ts";
 import type { GraphIR } from "../../ir/types.ts";
 import type { Recipe, RecipeKind } from "../kit.ts";

@@ -22,7 +22,7 @@ import type { CliError } from "effect/cli";
 import type { LiveConfig } from "../cli/live.ts";
 import { validateRunSpec } from "../cli/run-spec.ts";
 import { runnerOptions } from "../cli/runner-options.ts";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { ToolRunner } from "../engine/services.ts";
 import { step } from "../ir/dsl.ts";
 import { redactStrings } from "../sandbox/claude/secret-scan.ts";

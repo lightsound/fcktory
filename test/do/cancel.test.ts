@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Effect } from "effect";
 import { describe, expect, it as base } from "vitest";
-import { refuse } from "../../src/cli/spec-parts.ts";
+import { refuse } from "../../src/spec/spec-parts.ts";
 import { isDriven } from "../../src/do/driving.ts";
 import {
   answerDoPlan,
@@ -310,7 +310,7 @@ describe("a plan that is cancelled", { timeout: 60_000 }, () => {
         `const { Effect } = await import(${JSON.stringify(import.meta.resolve("effect"))});
          const { claimStore } = await import(${at("cli/live.ts")});
          const { cancelDoPlan, resumeDoPlan } = await import(${at("do/run.ts")});
-         const { refuse } = await import(${at("cli/spec-parts.ts")});
+         const { refuse } = await import(${at("spec/spec-parts.ts")});
          const by = { home: process.argv[1], planId: "${PLAN}" };
          const platform = process.platform === "darwin" ? "mac" : "linux";
          const cancel = Effect.map(Effect.result(cancelDoPlan({ ...by, waitMs: 50 })), (said) => said._tag);

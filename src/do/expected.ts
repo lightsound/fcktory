@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { instructionsWithRules } from "../cli/live-ship.ts";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { policyDigestOf } from "../engine/plan.ts";
 import { canonicalJson } from "../ir/dsl.ts";
 import type { DurableEvent } from "../schema/types.ts";

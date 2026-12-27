@@ -16,7 +16,7 @@ import { Effect } from "effect";
 import { expect, it as base } from "vitest";
 import type { PlanOrder } from "../../../src/do/cloud/protocol.ts";
 import { cloudLeft, cloudPlan, cloudReceived, cloudState } from "../../../src/do/cloud/side.ts";
-import { refuse } from "../../../src/cli/spec-parts.ts";
+import { refuse } from "../../../src/spec/spec-parts.ts";
 import { onPrepared } from "../../support/cloud/prepared.ts";
 
 /** The machine's side when it fails at one point of making a plan. */

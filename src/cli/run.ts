@@ -49,7 +49,7 @@ import {
   ciProblem,
   refuse,
   sameAccounts,
-} from "./spec-parts.ts";
+} from "../spec/spec-parts.ts";
 
 /*
  * `fcktory run` (docs/design/m2-contract.md §18): starts a run from a spec file, or takes

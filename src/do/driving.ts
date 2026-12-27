@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { Effect } from "effect";
 import type { CliError } from "effect/cli";
 import { isStoreClaimed } from "../cli/live.ts";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { drivingLock } from "./plan-store.ts";
 
 /*

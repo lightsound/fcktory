@@ -63,7 +63,9 @@ describe("the wording no mutant is made in (#32)", () => {
       ignored(readFileSync(join(ROOT, file), "utf8")).map(() => file),
     );
     expect(found.length).toBeGreaterThan(20);
-    expect([...new Set(found)].filter((file) => !/^src\/(cli|stream)\//.test(file))).toEqual([]);
+    expect([...new Set(found)].filter((file) => !/^src\/(cli|spec|stream)\//.test(file))).toEqual(
+      [],
+    );
   });
 
   it("is what mutator is set to leave out", async () => {

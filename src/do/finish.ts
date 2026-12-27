@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { Clock, Effect, Layer } from "effect";
 import type { CliError } from "effect/cli";
 import { Reactivity } from "effect/reactivity";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { assessTreeRisk } from "../gate/desk.ts";
 import { createFocusDiffFile } from "../gate/diff.ts";
 import type { DurableEvent, GateRiskReport } from "../schema/types.ts";

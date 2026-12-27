@@ -84,7 +84,7 @@ import { checksCommand } from "./do-checks.ts";
 import { cloudCommand, cloudSideCommand } from "./do-cloud.ts";
 import { flowCommand } from "./do-flow.ts";
 import { RunSuspended } from "./quota.ts";
-import { refuse } from "./spec-parts.ts";
+import { refuse } from "../spec/spec-parts.ts";
 
 /*
  * `fcktory do` CLI surface: settings, plan, show, start, answer, resume, status, and finish.

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Effect, Schema } from "effect";
 import type { CliError } from "effect/cli";
-import { Binding, Text, castProblem, refuse } from "../cli/spec-parts.ts";
+import { Binding, Text, castProblem, refuse } from "../spec/spec-parts.ts";
 import { canonicalJson } from "../ir/dsl.ts";
 import type { RoleBinding } from "../ir/types.ts";
 import { HIDDEN, inline, unhidden } from "../surface/name.ts";

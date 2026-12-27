@@ -1,4 +1,4 @@
-import { candidatesOf } from "../cli/spec-parts.ts";
+import { candidatesOf } from "../spec/spec-parts.ts";
 import { loop, on, par, seq, step } from "../ir/dsl.ts";
 import type { Flow, JsonSchemaObject, RoleBinding } from "../ir/types.ts";
 import type { AiStep, CommandStep, Recipe } from "./kit.ts";

@@ -2,7 +2,7 @@ import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { Effect, Result } from "effect";
 import type { CliError } from "effect/cli";
-import { refuse } from "../cli/spec-parts.ts";
+import { refuse } from "../spec/spec-parts.ts";
 import { inline, oneLine } from "../surface/name.ts";
 import { EMPTY_TREE, gitCommand, isRefRunId } from "../tree/git-args.ts";
 

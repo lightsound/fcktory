@@ -165,7 +165,7 @@ CLI への知らせは `startFromSpec` の戻り値で返し、`run.ts` が今�
 | `src/sandbox/claude/prompt.ts` | `fenced` を外から使えるようにするだけ | **中核** |
 | `src/cli/live-ship.ts` | §6 の 3 手順。知らせは戻り値で返す | 外 |
 | `src/cli/run.ts`・`src/surface/held.ts` | 知らせの出力（`--json` と日本語）、再開のときの知らせ | 外 |
-| `src/cli/run-spec.ts`・`spec-parts.ts` | `rules` の欄、再生での拒否 | 外 |
+| `src/cli/run-spec.ts`・`src/spec/spec-parts.ts` | `rules` の欄、再生での拒否 | 外 |
 
 ツリーの読み取りを足すのは、今の `filesAt` が、無いもの・リンク・大きすぎるものをどれも「返さない」だけで区別しないため。これで済ませると、読めなかった決まりを「無い」と扱ってしまう。
 
