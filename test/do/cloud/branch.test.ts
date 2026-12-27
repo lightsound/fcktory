@@ -28,7 +28,7 @@ import {
 } from "../../../src/do/cloud/protocol.ts";
 import { cloudBundle, resultOf } from "../../../src/do/cloud/side.ts";
 import { resolveDoPaths } from "../../../src/do/home.ts";
-import { refuse } from "../../../src/cli/spec-parts.ts";
+import { refuse } from "../../../src/spec/spec-parts.ts";
 
 /** The branch of a run on the cloud machine, made here from the files that it sends (§2-2). */
 

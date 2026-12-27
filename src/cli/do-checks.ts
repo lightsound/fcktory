@@ -20,7 +20,7 @@ import {
   loadDoSettings,
 } from "../do/settings.ts";
 import { shownJson } from "../surface/name.ts";
-import { refuse } from "./spec-parts.ts";
+import { refuse } from "../spec/spec-parts.ts";
 
 /* `fcktory do checks`: what a repository may be checked with, and which of it always is. */
 

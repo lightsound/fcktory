@@ -5,7 +5,7 @@ import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { Effect } from "effect";
 import type { CliError } from "effect/cli";
-import { messageOf, refuse } from "../../cli/spec-parts.ts";
+import { messageOf, refuse } from "../../spec/spec-parts.ts";
 import { oneLine } from "../../surface/name.ts";
 import { TARGET_GIT_ENV, targetGitArgs } from "../base.ts";
 

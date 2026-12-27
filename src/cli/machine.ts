@@ -11,7 +11,7 @@ import { defaultTokenFile } from "../sandbox/claude/token.ts";
 import { isCleanAbsolute } from "../sandbox/spec.ts";
 import { CLAUDE_DEFAULTS, claimStore, defaultHome, type LiveConfig, prepareDirs } from "./live.ts";
 import { bunMount } from "./runner-options.ts";
-import { candidatesOf, type MachineInput, refuse } from "./spec-parts.ts";
+import { candidatesOf, type MachineInput, refuse } from "../spec/spec-parts.ts";
 
 /*
  * The machine `fcktory run` and `fcktory replay` drive on: the flags that say where its CLIs,

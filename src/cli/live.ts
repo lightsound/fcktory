@@ -59,7 +59,13 @@ import { canonicalizeWithMissingTail } from "../sandbox/paths.ts";
 import { isWithin } from "../sandbox/spec.ts";
 import type { RunSpecInput } from "./run-spec.ts";
 import { macNodeMounts, runnerOptions } from "./runner-options.ts";
-import { candidatesOf, ciProblem, type MachineInput, refuse, resendingStep } from "./spec-parts.ts";
+import {
+  candidatesOf,
+  ciProblem,
+  type MachineInput,
+  refuse,
+  resendingStep,
+} from "../spec/spec-parts.ts";
 
 /*
  * The production runtime behind `fcktory run` (docs/design/m2-contract.md §18): the M2

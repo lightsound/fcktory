@@ -29,7 +29,7 @@ import {
   isRecord,
   isRunHeld,
 } from "../surface/types.ts";
-import { checkRunId, refuse } from "./spec-parts.ts";
+import { checkRunId, refuse } from "../spec/spec-parts.ts";
 
 const MAX_COMMENT_BYTES = 64 * 1024;
 const DEFAULT_MAX_DIFF_BYTES = 16 * 1024;

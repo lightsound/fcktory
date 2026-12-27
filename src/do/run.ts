@@ -6,7 +6,7 @@ import { Console, Data, Effect, Layer, Option, Result, Runtime } from "effect";
 import type { CliError } from "effect/cli";
 import { answerOffline, loadLocalGateCard, readLog } from "../cli/gate.ts";
 import { executeLiveRun } from "../cli/run.ts";
-import { candidatesOf, ciProblem, messageOf, refuse } from "../cli/spec-parts.ts";
+import { candidatesOf, ciProblem, messageOf, refuse } from "../spec/spec-parts.ts";
 import { RunRefused } from "../engine/start.ts";
 import { assessTreeRisk } from "../gate/desk.ts";
 import type { GateView, RunState } from "../reducer/types.ts";

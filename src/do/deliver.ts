@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { Effect, Result } from "effect";
 import type { CliError } from "effect/cli";
-import { refuse } from "../cli/spec-parts.ts";
+import { refuse } from "../spec/spec-parts.ts";
 import { inline, oneLine, unhidden } from "../surface/name.ts";
 import { EMPTY_TREE, gitCommand, isRefRunId } from "../tree/git-args.ts";
 import { execGit, TARGET_GIT_ENV, targetGitArgs } from "./base.ts";

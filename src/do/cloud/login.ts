@@ -11,7 +11,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Option, Schema } from "effect";
-import { refuse } from "../../cli/spec-parts.ts";
+import { refuse } from "../../spec/spec-parts.ts";
 import { claudeEnv } from "../../sandbox/claude/args.ts";
 import { defaultTokenFile } from "../../sandbox/claude/token.ts";
 import { findClaudeOnPath, type GlobalSettings } from "../settings.ts";

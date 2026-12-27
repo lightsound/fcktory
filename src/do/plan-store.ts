@@ -17,7 +17,7 @@ import {
 import { dirname, join } from "node:path";
 import { Effect, Schema } from "effect";
 import type { CliError } from "effect/cli";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { canonicalJson } from "../ir/dsl.ts";
 import { isCleanAbsolute } from "../sandbox/spec.ts";
 import { inline, unhidden } from "../surface/name.ts";

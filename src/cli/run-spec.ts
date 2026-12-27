@@ -42,7 +42,7 @@ import {
   resendingStep,
   Text,
   VENDORS,
-} from "./spec-parts.ts";
+} from "../spec/spec-parts.ts";
 
 /*
  * What `fcktory run` reads before it makes anything (docs/design/m2-contract.md §18): the

@@ -1,6 +1,6 @@
 import { Effect, Schema } from "effect";
 import type { CliError } from "effect/cli";
-import { parseSpec, refuse } from "../cli/spec-parts.ts";
+import { parseSpec, refuse } from "../spec/spec-parts.ts";
 import { inline, unhidden } from "../surface/name.ts";
 import {
   decodeSettingsLayer,

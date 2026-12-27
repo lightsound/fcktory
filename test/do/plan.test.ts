@@ -9,7 +9,7 @@ import { validateRunSpec } from "../../src/cli/run-spec.ts";
 import { buildDoFlow } from "../../src/do/flows.ts";
 import { decodeDoRequest, type DoRequest } from "../../src/do/request.ts";
 import { mergeDoSettings, type ResolvedDoSettings } from "../../src/do/settings.ts";
-import { candidatesOf } from "../../src/cli/spec-parts.ts";
+import { candidatesOf } from "../../src/spec/spec-parts.ts";
 import { buildDoSpec, validateDoSpec } from "../../src/do/spec.ts";
 import { buildDoSummary } from "../../src/do/summary.ts";
 import { collectDoWarnings } from "../../src/do/warnings.ts";

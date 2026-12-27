@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { Effect } from "effect";
 import { describe, expect, it as base } from "vitest";
-import { refuse } from "../../../src/cli/spec-parts.ts";
+import { refuse } from "../../../src/spec/spec-parts.ts";
 import {
   type Answer,
   decodeReply,

@@ -32,7 +32,7 @@ import {
 } from "./live.ts";
 import { MAX_RULE_FILE_BYTES, RULE_FILES, rulesOf, withRules } from "./repo-rules.ts";
 import type { RunSpecInput } from "./run-spec.ts";
-import { messageOf, refuse } from "./spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 
 /*
  * What `fcktory run` has over `fcktory replay`: the parts that ship, and a run started from a

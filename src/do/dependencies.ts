@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { Effect } from "effect";
 import type { CliError } from "effect/cli";
 import type { LiveConfig } from "../cli/live.ts";
-import { BUN_VERSION, messageOf, mountable, refuse } from "../cli/spec-parts.ts";
+import { BUN_VERSION, messageOf, mountable, refuse } from "../spec/spec-parts.ts";
 import { isWithin } from "../sandbox/spec.ts";
 import { reasonInJapanese } from "../surface/dependencies.ts";
 import { inline, oneLine } from "../surface/name.ts";

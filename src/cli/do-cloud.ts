@@ -39,7 +39,7 @@ import { shellArg } from "../do/report.ts";
 import { DoChecksFailed, DoRunFailed, DoWaitingHuman, formatResumeTime } from "../do/run.ts";
 import { oneLine, shownJson } from "../surface/name.ts";
 import { RunSuspended } from "./quota.ts";
-import { messageOf, refuse } from "./spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 
 /*
  * `fcktory do cloud`: a plan that runs on the machine in Google Cloud (docs/design/cloud-vm.md §3),

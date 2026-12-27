@@ -13,7 +13,7 @@ import {
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { executeLiveRun } from "../../src/cli/run.ts";
-import { refuse } from "../../src/cli/spec-parts.ts";
+import { refuse } from "../../src/spec/spec-parts.ts";
 import { isDriven } from "../../src/do/driving.ts";
 import { saveDoCancelled } from "../../src/do/plan-store.ts";
 import { answerDoPlan, cancelDoPlan, inspectRunReadOnly, startDoPlan } from "../../src/do/run.ts";

@@ -18,7 +18,7 @@ import { Effect, Fiber, Layer, Stream } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { prepareMachine } from "../../src/cli/machine.ts";
 import type { executeLiveRun } from "../../src/cli/run.ts";
-import { refuse } from "../../src/cli/spec-parts.ts";
+import { refuse } from "../../src/spec/spec-parts.ts";
 import {
   agentIssues,
   defaultNotes,

@@ -20,7 +20,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect, Fiber, Option, Stream } from "effect";
 import type { CliError } from "effect/cli";
-import { messageOf, refuse } from "../cli/spec-parts.ts";
+import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { redactStrings } from "../sandbox/claude/secret-scan.ts";
 import { linuxBwrapDriver } from "../sandbox/linux/driver.ts";
 import { sharedGid } from "../sandbox/linux/shared-group.ts";

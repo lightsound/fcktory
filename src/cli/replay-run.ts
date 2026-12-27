@@ -28,7 +28,7 @@ import { ReadSql } from "../store/sql.ts";
 import { isRefRunId } from "../tree/git-args.ts";
 import { driveWhenFree, leaseExpiry, type LiveConfig } from "./live.ts";
 import { whyOf } from "./machine.ts";
-import { refuse } from "./spec-parts.ts";
+import { refuse } from "../spec/spec-parts.ts";
 
 /*
  * The runs of a comparison (docs/design/m4-council-replay.md §4): which they are is written to

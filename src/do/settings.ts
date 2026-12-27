@@ -32,7 +32,7 @@ import {
   messageOf,
   parseSpec,
   refuse,
-} from "../cli/spec-parts.ts";
+} from "../spec/spec-parts.ts";
 import type { RoleBinding } from "../ir/types.ts";
 import { canonicalizeWithMissingTail } from "../sandbox/paths.ts";
 import { isCleanAbsolute, isWithin } from "../sandbox/spec.ts";

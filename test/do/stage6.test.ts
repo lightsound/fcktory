@@ -17,7 +17,7 @@ import { DatabaseSync } from "node:sqlite";
 import { finishDoPlan } from "../../src/do/finish.ts";
 import { answerDoPlan, resumeDoPlan, statusDoPlans } from "../../src/do/run.ts";
 import { RunRefused } from "../../src/engine/start.ts";
-import { refuse } from "../../src/cli/spec-parts.ts";
+import { refuse } from "../../src/spec/spec-parts.ts";
 import { bellsLayer, readRunEvents } from "../../src/store/events.ts";
 import { layer as storeLayer } from "../../src/store/sql.ts";
 import { invokeCli } from "../support/invoke-cli.ts";

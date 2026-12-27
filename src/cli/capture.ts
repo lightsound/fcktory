@@ -5,7 +5,7 @@ import { Reactivity } from "effect/reactivity";
 import { captureRunToDirectory, type CaptureError, verifyCaptureFile } from "../capture/capture.ts";
 import { oneLine, shownJson, unhidden } from "../surface/name.ts";
 import { ReadSql } from "../store/sql.ts";
-import { checkRunId, refuse } from "./spec-parts.ts";
+import { checkRunId, refuse } from "../spec/spec-parts.ts";
 
 const opt = (name: string, desc: string) =>
   Flag.String(name).pipe(Flag.withDescription(desc), Flag.optional);

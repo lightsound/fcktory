@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import type { Readable } from "node:stream";
 import { Effect, Option, Result, Schedule } from "effect";
 import type { CliError } from "effect/cli";
-import { messageOf, refuse } from "../../cli/spec-parts.ts";
+import { messageOf, refuse } from "../../spec/spec-parts.ts";
 import { oneLine } from "../../surface/name.ts";
 import { accountsOf } from "../accounts.ts";
 import { releaseDoBase, TARGET_GIT_ENV, targetGitArgs } from "../base.ts";
