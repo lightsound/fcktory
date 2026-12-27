@@ -1,0 +1,35 @@
+# Lima VM for the LinuxBwrapDriver conformance runs (docs/design/m2-sandbox.md §4).
+# Create it with scripts/lima/create.sh, which fills in the one mount below.
+vmType: vz
+arch: aarch64
+images:
+  - location: https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-arm64.img
+    arch: aarch64
+    digest: sha256:50e24e1fb79e89116e939d90aa7738f7af48c442fa1bc2510131e0b39c50348e
+cpus: 4
+memory: 6GiB
+disk: 30GiB
+# Only the fcktory worktree, read-only. Listing mounts here replaces Lima's
+# default read-only mount of the whole home directory (~/.ssh, CLI logins).
+mountType: virtiofs
+mounts:
+  - location: WORKTREE
+    mountPoint: /mnt/fcktory
+    writable: false
+ssh:
+  loadDotSSHPubKeys: false
+  forwardAgent: false
+  forwardX11: false
+containerd:
+  system: false
+  user: false
+networkOpts:
+  # The guest must not reach services listening on the Mac's loopback.
+  hostLoopback: false
+propagateProxyEnv: false
+upgradePackages: false
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      exec bash /mnt/fcktory/scripts/lima/provision.sh

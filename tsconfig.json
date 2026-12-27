@@ -1,0 +1,82 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "moduleDetection": "force",
+    "types": ["node"],
+    "strict": true,
+    "exactOptionalPropertyTypes": false,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": false,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "overrides": [
+          {
+            "include": ["src/**/*.ts", "bin/**/*.ts"],
+            "options": {
+              "diagnosticSeverity": {
+                "floatingEffect": "error"
+              },
+              "allowedUnstableApis": [
+                "@effect/platform-node",
+                "@effect/sql-sqlite-node",
+                "effect/reactivity",
+                "effect/sql",
+                "effect/http",
+                "effect/http-api",
+                "effect/ai",
+                "effect/cli",
+                "effect/crypto",
+                "effect/Graph",
+                "effect/FileSystem",
+                "effect/Path",
+                "effect/Stdio",
+                "effect/Terminal",
+                "effect/process"
+              ]
+            }
+          },
+          {
+            "include": ["test/**/*.ts"],
+            "options": {
+              "allowedUnstableApis": [
+                "@effect/vitest",
+                "@effect/platform-node",
+                "@effect/sql-sqlite-node",
+                "effect/reactivity",
+                "effect/sql",
+                "effect/http",
+                "effect/http-api",
+                "effect/ai",
+                "effect/testing",
+                "effect/cli",
+                "effect/crypto",
+                "effect/Graph",
+                "effect/FileSystem",
+                "effect/Path",
+                "effect/Stdio",
+                "effect/Terminal",
+                "effect/process"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "include": ["src", "test", "scripts", "bin", "vite.config.ts"]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "fcktory",
+  "version": "0.0.0",
+  "private": true,
+  "bin": {
+    "fcktory": "./bin/fcktory.ts"
+  },
+  "type": "module",
+  "scripts": {
+    "fcktory": "node bin/fcktory.ts",
+    "verify": "node scripts/verify.ts",
+    "verify:fast": "node scripts/verify.ts fast",
+    "verify:diff": "node scripts/verify.ts diff",
+    "verify:cold": "node scripts/verify.ts cold",
+    "check": "effect-tsgo vp check",
+    "test": "effect-tsgo vp test run",
+    "deadcode": "fallow dead-code",
+    "models": "node scripts/check-models.ts",
+    "mutation": "mutator --runner vitest --fail-on-survived --shared-cache",
+    "machines": "effect-machine check --json"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.15.0",
+    "@effect/platform-node": "4.2.1",
+    "@effect/sql-sqlite-node": "4.2.1",
+    "@typeonce/effect-machine": "0.48.0",
+    "effect": "4.2.1",
+    "yuku": "0.30.2"
+  },
+  "devDependencies": {
+    "@effect/language-service": "0.87.5",
+    "@effect/tsgo": "0.78.0",
+    "@effect/vitest": "4.2.1",
+    "@mizchi/mutator": "0.5.9",
+    "@tanstack/oracles": "0.0.7",
+    "@typeonce/effect-machine-devtools": "0.48.0",
+    "@types/node": "26.6.12",
+    "fallow": "3.59.0",
+    "fast-check": "4.11.1",
+    "magic-string": "1.5.1",
+    "oxc-parser": "0.163.0",
+    "tla": "0.0.22",
+    "vite-plus": "1.10.0",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=26.15.1"
+  }
+}

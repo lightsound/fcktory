@@ -1,0 +1,4 @@
+{
+  "$schema": "./node_modules/@mizchi/mutator/schema/mutator.config.schema.json",
+  "plugins": ["./scripts/mutator-place.ts", "./scripts/mutator-wording.ts"]
+}

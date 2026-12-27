@@ -1,0 +1,21 @@
+#!/usr/bin/perl
+# util-linux's flock for a machine without it (a Mac): the same kernel lock, the options that
+# scripts/cloud/ uses, on a file with a command or on an open descriptor.
+use strict; use warnings; use Fcntl ':flock';
+$^F = 255; # the lock goes on in the command
+my ($mode, $wait, $close) = (LOCK_EX, undef, 0);
+while (@ARGV && $ARGV[0] =~ /^-/) {
+  my $o = shift;
+  if ($o eq '--shared') { $mode = LOCK_SH } elsif ($o eq '--exclusive') { $mode = LOCK_EX }
+  elsif ($o eq '--nonblock') { $wait = 0 } elsif ($o eq '--timeout') { $wait = shift }
+  elsif ($o eq '--unlock') { $mode = LOCK_UN } elsif ($o eq '--close') { $close = 1 } else { die "flock: $o?" }
+}
+my $at = shift;
+my $f;
+if ($at =~ /^\d+$/ && !@ARGV) { open($f, "<&=$at") or die "flock: $at: $!" }
+else { open($f, '+>>', $at) or open($f, '<', $at) or die "flock: $at: $!" }
+my $end = time + ($wait // 1e9);
+until (flock($f, $mode | LOCK_NB)) { exit 1 if time >= $end; select(undef, undef, undef, 0.05) }
+exit 0 unless @ARGV;
+if ($close) { my $s = system { $ARGV[0] } @ARGV; exit($s >> 8) }
+exec { $ARGV[0] } @ARGV or die $!;

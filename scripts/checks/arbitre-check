@@ -1,0 +1,20 @@
+#!/bin/sh
+# The check of a repository's GitHub Actions workflows with arbitre (docs/technical-decisions.md, "arbitre").
+# Runs in a Tool Box, in the checked tree: exits 0 (clean), 1 (findings), or another code when
+# nothing was judged. arbitre only reads a project with a .git, which a checked tree has not:
+# it reads a copy beside an empty one. The rules are the ones here, never the tree's own
+# config, ignore comments or baseline: the AI being checked could have written those.
+set -u
+PATH=/usr/bin:/bin
+here=$(cd "$(dirname "$0")" && pwd -P) || exit 70
+if [ ! -d .github/workflows ]; then
+  echo "arbitre-check: no .github/workflows in this tree, nothing was judged" >&2
+  exit 3
+fi
+work=$(mktemp -d "${TMPDIR:-${HOME:-/tmp}}/arbitre.XXXXXX") || exit 70
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/tree" && cp -RP . "$work/tree/" && chmod -R u+w "$work/tree" || exit 70
+rm -rf "$work/tree/.git" && mkdir "$work/tree/.git" || exit 70
+echo 'profile: correctness' >"$work/arbitre.yaml" || exit 70
+cd "$work/tree" || exit 70
+"$here/arbitre" -c "$work/arbitre.yaml" --no-ignores --no-baseline --no-online --no-color

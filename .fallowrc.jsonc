@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // The quality gate runner is tooling, not a runtime root.
+  "supportEntry": ["scripts/verify.ts"],
+  // Every production dependency pinned by the v5 design (package.json, checked by scripts/verify.ts)
+  // is imported from src/ since M1 Phase 2, so none may be ignored.
+  "ignoreDependencies": [],
+  // docs/technical-decisions.md「採用しないと決めた技術」: rejected on purpose, never to be added back.
+  "bannedDependencies": {
+    "@effect/platform-bun": "Node.js 26 is the single runtime (§⑦ Bun)",
+    "@effect/sql-sqlite-bun": "Node.js 26 node:sqlite is the single store (§⑦ Bun)",
+    "@effect/workflow": "Effect v3-era package; replay model conflicts with worktree effects (§⑦)",
+    "@effect/schema": "Effect v3-era package; Schema lives in effect@4 (§⑦)",
+    "better-sqlite3": "node:sqlite replaces the native addon (§⑦)",
+    "jsonrepair": "silently closes truncated review JSON (§⑦)",
+    "cligent": "no agy/devin support, no fixed-port isolation (§⑦)",
+    "@sublang/cligent": "no agy/devin support, no fixed-port isolation (§⑦)",
+    "portless": "fixed TCP ports are isolated by bwrap / exclusiveResources (§⑦)",
+    "@tursodatabase/database": "single-writer seq log gains nothing from MVCC (§⑦)",
+    "@anthropic-ai/sandbox-runtime": "design borrowed only; five structural misfits (§⑦)",
+    "nono-ts": "immature, ships mintlify in dependencies (§⑦)",
+    "inngest": "workflow replay engines are rejected (§⑦)",
+    "@langchain/langgraph": "workflow replay engines are rejected (§⑦)",
+    "@temporalio/*": "workflow replay engines are rejected (§⑦)",
+    "@restatedev/*": "workflow replay engines are rejected (§⑦)",
+    "@mastra/*": "workflow replay engines are rejected (§⑦)",
+  },
+  "rules": {
+    "unused-files": "error",
+    "unused-exports": "error",
+    "unused-types": "error",
+    "unused-dependencies": "error",
+    "unused-dev-dependencies": "error",
+    "dev-dependency-in-production": "error",
+    "unlisted-dependencies": "error",
+    "unresolved-imports": "error",
+    "circular-dependencies": "error",
+    "policy-violation": "error",
+  },
+}

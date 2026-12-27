@@ -1,0 +1,950 @@
+{
+  "120fvgxnl9t": {
+    "reason": "readStreamLine: the default differs only for a line holding that very text, and production always passes the list (ledger 2026-12-22-m4-2b, mutation section)",
+    "where": "src/sandbox/claude/stream.ts:222:41 [] -> [\"Stryker was here!\"]"
+  },
+  "1426uy8oloe": {
+    "reason": "spared: a branch leaves by one stop or by ports alone, never by nothing, for the DSL refuses a branch of shadows alone (ledger 2026-12-23-m4-3a2, finish section)",
+    "where": "src/engine/decide.ts:381:49 every -> some"
+  },
+  "169oqu9jngo": {
+    "reason": "chooseAll: the head is not free here, nor back within switchAfter, else it was returned above; and the last wait asks it anyway (ledger 2026-12-23-m4-3a3b, mutation section)",
+    "where": "src/quota/choose.ts:202:14 candidates.slice(1) -> candidates"
+  },
+  "16fzw5gcg97": {
+    "reason": "handsOn: a name no node has is not in home, so it is never added (ledger 2026-12-23-m4-3a1d, mutation section)",
+    "where": "src/ir/independence.ts:67:38 [] -> [\"Stryker was here!\"]"
+  },
+  "16oxic894kq": {
+    "reason": "isEarlier: the two segments differ and are of one loop, whose iteration goes up with each round, a human one too: never equal (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/engine/missing.ts a.iteration < b.iteration -> a.iteration <= b.iteration"
+  },
+  "17g5r79h3q3": {
+    "reason": "keptIn: the default differs only for a file of that very name, which nothing makes in a HOME (ledger 2026-12-23-m4-2i, mutation section)",
+    "where": "src/sandbox/ai/home-policy.ts:17:42 [] -> [\"Stryker was here!\"]"
+  },
+  "18etaazpj4w": {
+    "reason": "lossesOf: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/engine/missing.ts resumeAt === undefined -> false"
+  },
+  "19wdi02qyx5": {
+    "reason": "services.ts: a service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §14-5)",
+    "where": "src/engine/services.ts:73:5 \"fcktory/engine/Shipper\" -> \"\""
+  },
+  "1a2my000klr": {
+    "reason": "reviewPairs: a name no node has among the writers; only the ids of nodes are looked up (ledger 2026-12-23-m4-3a1d, mutation section)",
+    "where": "src/ir/independence.ts:157:82 [] -> [\"Stryker was here!\"]"
+  },
+  "1ayay7st9g0": {
+    "reason": "voicesIn: that text goes into a set asked only for node ids, and no node has it (ledger 2026-12-23-m4-3a2, finish section)",
+    "where": "src/engine/council.ts:16:79 [] -> [\"Stryker was here!\"]"
+  },
+  "1drt5yhlneu": {
+    "reason": "readExecBinding: an event of this type always names its node, and no node is named \"\" or that text, so the key matches nothing either way (ledger 2026-12-23-m4-3a1)",
+    "where": "src/store/executions.ts:173:78 \"\" -> \"Stryker was here!\""
+  },
+  "1ecy88qa1ur": {
+    "reason": "handsOn: a name no container holds comes back; inTurnAfter finds nothing for it (ledger 2026-12-23-m4-3a1d, mutation section)",
+    "where": "src/ir/independence.ts:60:55 [] -> [\"Stryker was here!\"]"
+  },
+  "1ep9zutunnh": {
+    "reason": "mustWait: a branch that failed leaves by one exit, and one that passed by advancing ports alone (ledger 2026-12-23-m4-3a2, finish section)",
+    "where": "src/engine/join.ts:96:36 some -> every"
+  },
+  "1frrvpz0dut": {
+    "reason": "inOrder: a map segment's member is its key, so names is not read for one (ledger 2026-12-23-m4-1b3, mutation section)",
+    "where": "src/engine/tree.ts:41:42 [] -> [\"Stryker was here!\"]"
+  },
+  "1fv6moxcprb": {
+    "reason": "stream.ts parse: the function ends after the catch, so an empty one returns undefined just the same (ledger 2026-12-23-m4-2h)",
+    "where": "src/sandbox/acp/stream.ts:90:11 { return undefined; } -> {}"
+  },
+  "1it5huz5dlw": {
+    "reason": "startRun, quota: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
+    "where": "src/engine/start.ts:182:15 own.quota === undefined -> false"
+  },
+  "1jp9crzxrqm": {
+    "reason": "turnsOf, known: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/engine/turn.ts:143:34 resumeAt === undefined -> false"
+  },
+  "1k1vv1t4au2": {
+    "reason": "marksOf: what is nowhere meets nothing, so it is alone in its group, where some is every (ledger 2026-12-23-m4-4b1, mutation section)",
+    "where": "src/engine/reconcile.ts:160:25 some -> every"
+  },
+  "1ka86pbqjcu": {
+    "reason": "standing, then: page.at(1) reads on from the page's second event, or ends after a page of one; what is read again is recorded again in the same order, which leaves the same state (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/quota/ledger.ts:101:34 -1 -> +1"
+  },
+  "1my5wxeqfpw": {
+    "reason": "asText: the caller only asks whether there is none, one or more: found beyond the second, a place changes the time, not the answer (ledger 2026-12-23-m4-4b1, mutation section)",
+    "where": "src/engine/quote.ts:56:41 found.length < 2 -> true"
+  },
+  "1o7k0itqybf": {
+    "reason": "sharedWith: what is behind a missed AI is in its lost branch, so in the first segment of its scope at the least; end is never 0 (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/engine/missing.ts end < 0 -> end <= 0"
+  },
+  "1rbb8x09p4z": {
+    "reason": "quota/ledger.ts: the QuotaLedger service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/quota/ledger.ts:39:5 \"fcktory/quota/QuotaLedger\" -> \"\""
+  },
+  "1rsnhdf67y0": {
+    "reason": "region.ts ROOT: the root region's key is only compared with itself; any string distinct from the JSON keys of containers works (ledger §13-2)",
+    "where": "src/engine/region.ts:44:21 \"root\" -> \"\""
+  },
+  "1s9vp7mfzl7": {
+    "reason": "firewall.ts answerPermission: `options` only goes to choose, which passes over every option that is no object; a string in the list is as good as none (ledger 2026-12-23-m4-2h)",
+    "where": "src/sandbox/acp/firewall.ts:257:94 [] -> [\"Stryker was here!\"]"
+  },
+  "1so33ltxbsa": {
+    "reason": "services.ts: a service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §14-5, §17)",
+    "where": "src/engine/services.ts:126:5 \"fcktory/engine/Secrets\" -> \"\""
+  },
+  "1twqch7j1jy": {
+    "reason": "startRun, instructions: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
+    "where": "src/engine/start.ts:181:15 own.instructions === undefined -> false"
+  },
+  "1us38d9e105": {
+    "reason": "inOrder: i is the first place where the two ranks differ, and there is one, as each rank ends with its own index: never equal (ledger 2026-12-23-m4-1b3, mutation section)",
+    "where": "src/engine/tree.ts:51:12 a[i]! < b[i]! -> a[i]! <= b[i]!"
+  },
+  "1vapndwcnzp": {
+    "reason": "mayBeMadeGood: a string is no object, so nothing is read of it, as of nothing at all (ledger 2026-12-23-m4-2i, mutation section)",
+    "where": "src/sandbox/acp/firewall.ts:186:91 [] -> [\"Stryker was here!\"]"
+  },
+  "1vw7o42ex76": {
+    "reason": "turnsOf, councils: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
+    "where": "src/engine/turn.ts:120:11 d.councils === undefined -> false"
+  },
+  "1yukubbkh2p": {
+    "reason": "unwired: all forward edges of a port lead to one region, and a port with neither these nor an edge back was final before (ledger 2026-12-23-m4-3a2, finish section)",
+    "where": "src/engine/join.ts:65:61 some -> every"
+  },
+  "20c2x5tjglg": {
+    "reason": "reviewPairs: a name no node has is reached besides; it leads nowhere and is no reviewer's (ledger 2026-12-23-m4-3a1d, mutation section)",
+    "where": "src/ir/independence.ts:149:46 [] -> [\"Stryker was here!\"]"
+  },
+  "21z6radr0u4": {
+    "reason": "reviewPairs: a name no node has is reached besides; it leads nowhere and is no reviewer's (ledger 2026-12-23-m4-3a1d, mutation section)",
+    "where": "src/ir/independence.ts:152:64 [] -> [\"Stryker was here!\"]"
+  },
+  "2411quqr5ki": {
+    "reason": "seekerOf: a quote not kept is looked for again, with the same answer (ledger 2026-12-23-m4-4b1, mutation section)",
+    "where": "src/engine/quote.ts:97:5 known.set(quote, sought); -> ;"
+  },
+  "29ifma1avc": {
+    "reason": "region.ts innermost: > -> >= only differs when two regions of the same depth hold the node; in a compiled GraphIR a node's holding regions form one chain (one per depth), so no tie exists (ledger §13-2)",
+    "where": "src/engine/region.ts:139:41 depth(region.key) > depth(best) -> depth(region.key) >= depth(best)"
+  },
+  "29kqr07x4pe": {
+    "reason": "beforeJoin: no join is settled before run.created, so the search ends before i is 0 (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/engine/missing.ts:78:32 i >= 0 -> i > 0"
+  },
+  "2cbdnmt445m": {
+    "reason": "stepHeld join.resolved: an event of this type always names its node, and no node is named \"\" or that text, so the key matches nothing either way (ledger 2026-12-23-m4-3a1)",
+    "where": "src/reducer/reduce-run.ts:210:56 \"\" -> \"Stryker was here!\""
+  },
+  "2etx6g6snb8": {
+    "reason": "HIDING: one character at a time takes out the same ones at the same places; the + is for speed only (ledger 2026-12-22-m4-2b, mutation section)",
+    "where": "src/sandbox/claude/secret-scan.ts:125:16 /[\\p{Cc}\\p{Cf}]+/gu -> /[\\p{Cc}\\p{Cf}]/gu"
+  },
+  "2fjuj5gsrko": {
+    "reason": "start.ts reopenRun: `X === undefined ? {} : { k: X }` -> false only adds `instructions: undefined` to the spec, which checked() reads as `spec.instructions ?? {}` like a missing key (ledger 2026-12-19-w0b §23-3)",
+    "where": "src/engine/start.ts:163:11 recorded.instructions === undefined -> false"
+  },
+  "2gn67ya8sy7": {
+    "reason": "turnsOf, over: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
+    "where": "src/engine/turn.ts:118:13 d.over === undefined -> false"
+  },
+  "3la354wohx": {
+    "reason": "join.ts first: < -> <= only differs on equal JSON keys, i.e. identical exits, so the pick is the same exit (ledger §13-2)",
+    "where": "src/engine/join.ts:54:37 JSON.stringify(b) < JSON.stringify(a) -> JSON.stringify(b) <= JSON.stringify(a)"
+  },
+  "3ve4c2v645": {
+    "reason": "asLines: the caller only asks whether there is none, one or more: found beyond the second, a place changes the time, not the answer (ledger 2026-12-23-m4-4b1, mutation section)",
+    "where": "src/engine/quote.ts:79:44 found.length < 2 -> found.length <= 2"
+  },
+  "45g5guq29u": {
+    "reason": "tree.ts closed: dropping seg.kind === 'par' lets a map look up trail.joined, which only join.resolved of a par fills, keyed by the par's own id (ledger §13-2)",
+    "where": "src/engine/tree.ts:19:7 seg.kind === \"par\" -> true"
+  },
+  "4b7oex4ms0": {
+    "reason": "firewall.ts statusOf: a status that is no end is only told from none (isLeftOpen) and from an end (isEnd, reused); \"in_progress\" read as \"unknown\" is judged the same (ledger 2026-12-23-m4-2h)",
+    "where": "src/sandbox/acp/firewall.ts:87:47 \"in_progress\" -> \"\""
+  },
+  "6qqv9elf1t": {
+    "reason": "services.ts: a service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §14-5, §19)",
+    "where": "src/engine/services.ts:98:5 \"fcktory/engine/ToolRunner\" -> \"\""
+  },
+  "7h44zbs8r8": {
+    "reason": "leftBeside: from === at is ruled out just before (ledger 2026-12-23-m4-3a1d, mutation section)",
+    "where": "src/ir/independence.ts:117:43 from < at -> from <= at"
+  },
+  "8x8ge6963f": {
+    "reason": "redactText keep: the one place more is overwritten by the next keep, or lies past the end of plain and is never read (ledger 2026-12-22-m4-2b, mutation section)",
+    "where": "src/sandbox/claude/secret-scan.ts:193:27 at < to -> at <= to"
+  },
+  "9jsqo83xnd": {
+    "reason": "readStreamLine: parsed stays undefined, and the isObject check after it returns the same (ledger 2026-12-22-m4-2b, mutation section)",
+    "where": "src/sandbox/claude/stream.ts:228:11 { return unchanged(state); } -> {}"
+  },
+  "al4eqbspoj": {
+    "reason": "stepHeld node.queued: an event of this type always names its node, and no node is named \"\" or that text, so the key matches nothing either way (ledger 2026-12-23-m4-3a1)",
+    "where": "src/reducer/reduce-run.ts:205:56 \"\" -> \"Stryker was here!\""
+  },
+  "as4oqkw04h": {
+    "reason": "firewall.ts statusOf: a status that is no end is only told from none (isLeftOpen) and from an end (isEnd, reused); \"pending\" read as \"unknown\" is judged the same (ledger 2026-12-23-m4-2h)",
+    "where": "src/sandbox/acp/firewall.ts:87:36 \"pending\" -> \"\""
+  },
+  "cxqpqcpxg0": {
+    "reason": "isStopError: without an error no text is found below, and the answer is false just the same (ledger 2026-12-23-m4-2i, mutation section)",
+    "where": "src/sandbox/acp/stream.ts:259:7 error === undefined -> false"
+  },
+  "d4xlf7jsn6": {
+    "reason": "services.ts: a service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §14-5)",
+    "where": "src/engine/services.ts:63:5 \"fcktory/engine/GateDesk\" -> \"\""
+  },
+  "d7f945im69": {
+    "reason": "asText: the caller only asks whether there is none, one or more: found beyond the second, a place changes the time, not the answer (ledger 2026-12-23-m4-4b1, mutation section)",
+    "where": "src/engine/quote.ts:56:41 found.length < 2 -> found.length <= 2"
+  },
+  "di2eldd03c": {
+    "reason": "asLines: one entry more in the table, for a match longer than the quote, which is never looked up (ledger 2026-12-23-m4-4b1, mutation section)",
+    "where": "src/engine/quote.ts:71:28 i < whole.length -> i <= whole.length"
+  },
+  "dyj8x8wpsq": {
+    "reason": "busy: asked only for ids of councils, and none has that text (ledger 2026-12-23-m4-3a2, finish section)",
+    "where": "src/quota/choose.ts:203:38 [] -> [\"Stryker was here!\"]"
+  },
+  "e356znbifc": {
+    "reason": "takenIn: a part not started has no execution, and no execution is named \"\" or that text, so no binding is found either way (ledger 2026-12-23-m4-3a2, finish section)",
+    "where": "src/engine/council.ts:85:89 \"\" -> \"Stryker was here!\""
+  },
+  "eskf0gg1a7": {
+    "reason": "join.ts succeeded every->some: a region leaves either by advancing ports only or by one failing exit, never by a mix, so every and some agree on every reachable exit list (ledger §13-2)",
+    "where": "src/engine/join.ts:27:66 every -> some"
+  },
+  "fh5noicjg2": {
+    "reason": "chooseAll: owed is read only beside soon === undefined, and a part with a soon keeps its councils busy anyway (ledger 2026-12-23-m4-3a3b, mutation section)",
+    "where": "src/quota/choose.ts:217:7 soon === undefined -> true"
+  },
+  "gxxgi28ru1": {
+    "reason": "store/proof-cache.ts: `X === undefined ? {} : { k: X }` -> false only adds `k: undefined`, which the event's JSON drops; the log and a resume are the same (ledger 2026-12-19-w0b §23-3)",
+    "where": "src/store/proof-cache.ts:50:19 reusedFrom === undefined -> false"
+  },
+  "hj1f21jfab": {
+    "reason": "readEnd: both returns set unconfirmed after they spread this (ledger 2026-12-23-m4-2i, mutation section)",
+    "where": "src/sandbox/acp/stream.ts:235:74 false -> true"
+  },
+  "hrbk3kq417": {
+    "reason": "count: differs at 0 only, and both branches give 0 (a -0 is 0 in the event's JSON) (ledger 2026-12-22-m4-2b, mutation section)",
+    "where": "src/sandbox/claude/stream.ts:70:63 value >= 0 -> value > 0"
+  },
+  "ji1fc2eq19": {
+    "reason": "missedOf: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/engine/missing.ts:47:19 resumeAt === undefined -> false"
+  },
+  "jvmlpkr54p": {
+    "reason": "turnsOf, started: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3c, mutation section)",
+    "where": "src/engine/turn.ts:130:51 switched === undefined -> false"
+  },
+  "nd2admbt4t": {
+    "reason": "reopenRun, quota: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
+    "where": "src/engine/start.ts:227:11 recorded.quota === undefined -> false"
+  },
+  "nk5sgr3ggg": {
+    "reason": "services.ts: a service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §14-5, §17)",
+    "where": "src/engine/services.ts:120:5 \"fcktory/engine/BrokerHost\" -> \"\""
+  },
+  "pja45cl98c": {
+    "reason": "firewall.ts statusOf: a status that is no end is only told from none (isLeftOpen) and from an end (isEnd, reused); \"\" in place of \"unknown\" is still neither undefined nor an end (ledger 2026-12-23-m4-2h)",
+    "where": "src/sandbox/acp/firewall.ts:94:9 \"unknown\" -> \"\""
+  },
+  "ptm0u2et6q": {
+    "reason": "lease.ts: the DriveFence service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §24-3)",
+    "where": "src/store/lease.ts:28:5 \"fcktory/store/DriveFence\" -> \"\""
+  },
+  "s9xmmt06at": {
+    "reason": "openTalk: the session id is set from the answer to session/new, before anything reads it (ledger 2026-12-23-m4-2i, mutation section)",
+    "where": "src/sandbox/agy/talk.ts:51:38 \"\" -> \"Stryker was here!\""
+  },
+  "w3bx1xmd24": {
+    "reason": "check-outcome.ts nodeTestMode: in test mode the scan may include read[0], which is '--test' itself, matching neither /^--test[=_]/ nor '--test-reporter'; slice(1) only skips it (ledger 2026-12-19-w0b §26-3)",
+    "where": "src/tools/check-outcome.ts:40:17 read .slice(1) -> read"
+  },
+  "wn1he5rg0h": {
+    "reason": "asLines: the caller only asks whether there is none, one or more: found beyond the second, a place changes the time, not the answer (ledger 2026-12-23-m4-4b1, mutation section)",
+    "where": "src/engine/quote.ts:79:44 found.length < 2 -> true"
+  },
+  "ypg28zpyxd": {
+    "reason": "services.ts: a service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §14-5)",
+    "where": "src/engine/services.ts:83:5 \"fcktory/engine/MapSource\" -> \"\""
+  },
+  "xnwcmw58bv": {
+    "reason": "machineChecked, broken: the default differs only for a check of that very name (ledger 2026-12-23-m4-4a2, mutation section)",
+    "where": "src/engine/machine-checked.ts:29:72 [] -> [\"Stryker was here!\"]"
+  },
+  "husace9bpg": {
+    "reason": "isGone: a segment that is no loop names no loop node, so the condition after it is false anyway (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/prior.ts:121:18 seg.kind === \"loop\" -> true"
+  },
+  "1akrqvrr9ad": {
+    "reason": "the same words are put again under the same execution (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/reviews.ts:291:9 !words.has(execId) -> true"
+  },
+  "1s99zo6z8t9": {
+    "reason": "councilsNow does not read what it is given here (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/reviews.ts:382:26 [] -> [\"Stryker was here!\"]"
+  },
+  "18e66obiicz": {
+    "reason": "councilsNow does not read what it is given here (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/reviews.ts:382:36 [] -> [\"Stryker was here!\"]"
+  },
+  "3bl08pq2w7": {
+    "reason": "councilsNow does not read what it is given here (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/reviews.ts:382:51 [] -> [\"Stryker was here!\"]"
+  },
+  "rgnfordx1q": {
+    "reason": "wayBack: the ids joined are e<number>, so no two sets read alike without the break between them (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/stall.ts:77:13 \"\\n\" -> \"\""
+  },
+  "dao747gw7o": {
+    "reason": "the default is never reached: a seat is counted only in the turn it spoke in (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/stall.ts:129:40 [] -> [\"Stryker was here!\"]"
+  },
+  "1ex9hf767gy": {
+    "reason": "startRun, review: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/start.ts:202:15 own.review === undefined -> false"
+  },
+  "13oakrlqqe5": {
+    "reason": "startRun, instructions: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/start.ts:278:11 recorded.instructions === undefined -> false"
+  },
+  "1qqegj85g7n": {
+    "reason": "startRun, quota of the record: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/start.ts:279:11 recorded.quota === undefined -> false"
+  },
+  "jb15mrkv9d": {
+    "reason": "modelOnly: read only where the Run has quota, so what is kept without it is never read (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/trail.ts:201:11 trail.quota === undefined -> false"
+  },
+  "jb7kar9xf2": {
+    "reason": "modelOnly: the default stands in for a key that is not there, and no name or id is that very word (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/trail.ts:212:60 \"\" -> \"Stryker was here!\""
+  },
+  "1o2wdxzbrxk": {
+    "reason": "switched: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/turn.ts:139:51 switched === undefined -> false"
+  },
+  "3pc097768f": {
+    "reason": "doubtsOf, seqs: the seal, the end and the usage of an execution are one write, before any verifier starts (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/verify.ts:121:44 e.type === \"exec.sealing\" -> true"
+  },
+  "47qjou74yw": {
+    "reason": "doubtsOf, seqs: the seal, the end and the usage of an execution are one write, before any verifier starts (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/verify.ts:121:44 e.type === \"exec.sealing\" -> e.type !== \"exec.sealing\""
+  },
+  "pp1sfytgve": {
+    "reason": "verify, the seals: the default stands in for a key that is not there, and no name or id is that very word (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/verify.ts:234:86 [] -> [\"Stryker was here!\"]"
+  },
+  "19ioy67vsq7": {
+    "reason": "verify: the default stands in for a key that is not there, and no name or id is that very word (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/verify.ts:241:37 \"\" -> \"Stryker was here!\""
+  },
+  "4pcxv34he8": {
+    "reason": "verify: two events never have one seq, so since is never equal to it (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/engine/verify.ts:250:36 since < seq -> since <= seq"
+  },
+  "1mlk64vsfxg": {
+    "reason": "wordsOf: the default for a turn that said nothing; either word reads as a crash with no time in it (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/sandbox/codex/stream.ts:122:95 \"\" -> \"Stryker was here!\""
+  },
+  "1q3cuhywbtk": {
+    "reason": "resetsAt: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/sandbox/codex/stream.ts:215:23 resetsAt === undefined -> false"
+  },
+  "17fzfqo5lmq": {
+    "reason": "withRefused: an end with no execution looks for exec_id = NULL, which no row matches (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/store/events.ts:299:41 draft.execId === undefined -> false"
+  },
+  "1dcdfoznu5i": {
+    "reason": "oldPath: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-4a3, section 15)",
+    "where": "src/tree/reviewed-files.ts:28:17 oldPath === undefined -> false"
+  },
+  "17o8ivbz7p8": {
+    "reason": "heardOf, known: one there was no room to ask of gives a name no review can have been given, so only an answer to that very text would differ (ledger 2026-12-23-m4-4a3, section 18)",
+    "where": "src/engine/prior.ts:138:78 [] -> [\"Stryker was here!\"]"
+  },
+  "15xh8ckmmg1": {
+    "reason": "heardOf: together sets isListed anew on every one it returns, and never reads what it was given (ledger 2026-12-23-m4-4a3, section 18)",
+    "where": "src/engine/prior.ts:156:46 isListed: false -> true"
+  },
+  "3urr5x1lsm": {
+    "reason": "origin: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-4a3, section 18). The key 1myb0iimmus had before the function changed",
+    "where": "src/engine/trail.ts:196:15 finding.origin === undefined -> false"
+  },
+  "2a1vomi0mbt": {
+    "reason": "makeGitRunner: every call names its arguments, so the word for none is never read; it holds no secret (ledger 2026-12-23-m4-4a3, section 18)",
+    "where": "src/ship/shipper.ts:209:34 \"cmd\" -> \"\""
+  },
+  "1gwvx4e4k3f": {
+    "reason": "findersOf: seats only saves working it out again; heardOf is pure and the state is one and the same, so without it the answer is alike (ledger 2026-12-23-m4-4a3, section 20)",
+    "where": "src/engine/prior.ts:328:5 seats.set(key, finders) -> nothing"
+  },
+  "1crocuodmjc": {
+    "reason": "submissionOf: the key is there with undefined instead of absent, only where review is undefined; reconcile takes the two alike, and nothing else reads finders without a finding (ledger 2026-12-23-m4-4a3, section 20)",
+    "where": "src/engine/reviews.ts:180:9 finders === undefined -> false"
+  },
+  "28buqokg7i2": {
+    "reason": "reviewsOf: the default stands in for an execution that never began, and no execution has that very name; was f43ifgwqap before the function changed (ledger 2026-12-23-m4-4a3, section 20)",
+    "where": "src/engine/reviews.ts:227:88 \"\" -> \"Stryker was here!\""
+  },
+  "8xer1n8xf": {
+    "reason": "reviewsOf: the name of the group of the reviews with no result; nothing reads it, and no JSON of the others is that text; was 1apka6wc0k4 before the function changed (ledger 2026-12-23-m4-4a3, section 20)",
+    "where": "src/engine/reviews.ts:240:61 \"\" -> \"Stryker was here!\""
+  },
+  "92tlmjei6a": {
+    "reason": "withUnheard: with something found and nothing more to add, it returns a copy with the same words; what is found always has unread and unstructured (merged) (ledger 2026-12-23-m4-4a3, section 20)",
+    "where": "src/engine/reviews.ts:419:32 found !== undefined -> false"
+  },
+  "180t9bgdawa": {
+    "reason": "doubtsOf: a verifier is in no par or map, so it never starts between two reviews of one council; was 1q3equz2yso before the function changed (ledger 2026-12-23-m4-4a3, section 20)",
+    "where": "src/engine/verify.ts:160:21 max -> min"
+  },
+  "qpv9wrsm2b": {
+    "reason": "isValidBaseBranch: not equivalent alone, a second guard: the empty name is still refused by the check of each segment, s.length > 0 at line 129 (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-api.ts:112:5 value.length === 0 -> false"
+  },
+  "a95dsvqslj": {
+    "reason": "isValidBaseBranch: not equivalent alone, a second guard: a leading slash makes an empty first segment, which s.length > 0 at line 129 refuses; a trailing one is refused by line 120 as before (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-api.ts:119:11 startsWith -> endsWith"
+  },
+  "2be9dz8pp9n": {
+    "reason": "isValidBaseBranch: not equivalent alone, a second guard: a trailing slash makes an empty last segment, which s.length > 0 at line 129 refuses; a leading one is refused by line 119 as before (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-api.ts:120:11 endsWith -> startsWith"
+  },
+  "2405lzdb0j5": {
+    "reason": "isValidBaseBranch: not equivalent alone, a second guard: an empty segment comes only of an empty name, a slash at either end or two in a row, which lines 112, 119, 120 and 122 refuse (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-api.ts:129:19 s.length > 0 -> true"
+  },
+  "agfw5vjfua": {
+    "reason": "isValidBaseBranch: not equivalent alone, a second guard: an empty segment comes only of an empty name, a slash at either end or two in a row, which lines 112, 119, 120 and 122 refuse (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-api.ts:129:19 s.length > 0 -> s.length >= 0"
+  },
+  "1epn5kxc5h0": {
+    "reason": "parsePullRecord: the key is then there and undefined; its one reader, isSameHeadRepo, compares the value with undefined, and the record is never handed out whole (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-api.ts:182:9 headRepoFullName === undefined -> false"
+  },
+  "2b5p98i0w41": {
+    "reason": "LOOPBACK_HOSTS: URL gives an IPv6 host in brackets, so neither \"::1\" nor the empty host of an http URL is ever looked up (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-app.ts:12:68 \"::1\" -> \"\""
+  },
+  "lofmmo3hh9": {
+    "reason": "hasControlChar: charCodeAt behind the end is NaN, which is neither <= max nor 0x7f (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-app.ts:63:19 i < value.length -> i <= value.length"
+  },
+  "1dqknvszhov": {
+    "reason": "validateGitHubApiUrl: new URL throws on an https URL without a host, so the host is never empty here (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-app.ts:149:37 { if (host.length === 0) ... } -> {}"
+  },
+  "23prv5uqs3w": {
+    "reason": "validateGitHubApiUrl: new URL throws on an https URL without a host, so the host is never empty here (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-app.ts:150:9 host.length === 0 -> false"
+  },
+  "1uqiao5s16b": {
+    "reason": "validateGitHubApiUrl: new URL throws on an https URL without a host, so this is never said (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-app.ts:150:58 `${label} must include a hostname` -> ``"
+  },
+  "1sibnac7wwp": {
+    "reason": "readBoundedRegularKey: macOS and Linux, the systems fcktory has a sandbox for, always have process.getuid; without it the mutant only refuses more (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-app.ts:181:43 uid !== undefined -> true"
+  },
+  "137hebkcy9d": {
+    "reason": "fetchBoundedText: every call in src names its secrets, so the default is never read (ledger 2026-12-24-ship-mutation, section 6)",
+    "where": "src/ship/github-app.ts:282:40 [] -> [\"Stryker was here!\"]"
+  },
+  "iuhhkit48h": {
+    "reason": "isAnyGitNotePath: not equivalent alone, a second guard: isTreeSha, two lines below, still asks that the whole path without its slashes be 40 or 64 hex digits (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:37:21 /^[0-9a-fA-F]{2,}$/ -> /[0-9a-fA-F]{2,}$/"
+  },
+  "8xewzvm68l": {
+    "reason": "isAnyGitNotePath: not equivalent alone, a second guard: isTreeSha, two lines below, still asks that the whole path without its slashes be 40 or 64 hex digits (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:37:21 /^[0-9a-fA-F]{2,}$/ -> /^[0-9a-fA-F]{2,}/"
+  },
+  "1xf2ol6w66y": {
+    "reason": "stripTrailingNewlines: charCodeAt(-1) is NaN, never a line feed, so the loop ends at 0 all the same (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:95:10 end > 0 -> true"
+  },
+  "qpw3qyx2t5": {
+    "reason": "stripTrailingNewlines: charCodeAt(-1) is NaN, never a line feed, so the loop ends at 0 all the same (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:95:10 end > 0 -> end >= 0"
+  },
+  "8fyhjezlyc": {
+    "reason": "stripTrailingNewlines: slice(0, length) is the same string (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:96:10 end === value.length -> false"
+  },
+  "o4iw5g4sl1": {
+    "reason": "parseRemoteUrl: the pathname of a file: URL always begins with a slash (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:162:94 \"/\" -> \"\""
+  },
+  "19zy996gwc3": {
+    "reason": "withGitAskpass: not equivalent alone, a second guard: mkdtemp makes the folder 0700 already; the umask can only take rights away, so the mutant never opens more (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:231:9 chmodSync(dir, 0o700); -> ;"
+  },
+  "1u9mt4mh1m8": {
+    "reason": "withGitAskpass: not equivalent alone, a second guard: the file is new and is written with mode 0600 at line 234; the umask can only take rights away, so the mutant never opens more (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:235:9 chmodSync(tokenFile, 0o600); -> ;"
+  },
+  "ljapk4j3ef": {
+    "reason": "withGitAskpass: not equivalent alone, a second guard: chmod at line 241 sets 0700; until then the script, which holds no secret, lies in a folder of mode 0700 (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:239:11 { mode: 0o700 } -> {}"
+  },
+  "f40hnkgzs8": {
+    "reason": "withGitAskpass: not equivalent alone, a second guard: the file is new and is written with mode 0700 at line 239; the umask can only take rights away, so the mutant never opens more (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:241:9 chmodSync(scriptFile, 0o700); -> ;"
+  },
+  "f8wu8k7013": {
+    "reason": "withGitAskpass: the mode counts only for a file that is made; this one is there, and if it were gone the new one would be empty (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:257:40 { mode: 0o600 } -> {}"
+  },
+  "221umu7u4v1": {
+    "reason": "parseLsTree: git ls-tree puts a tab in every record; the empty last piece has no mode, type and sha and is dropped below (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:273:3 raw ... -> raw .split(\"\\0\")"
+  },
+  "ft8or0cme9": {
+    "reason": "parseLsTree: git ls-tree puts a tab in every record; the empty last piece has no mode, type and sha and is dropped below (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:275:31 \"\\t\" -> \"\""
+  },
+  "10tf22q97up": {
+    "reason": "isRegularBlob: git ls-tree tells the type from the mode, so 100644 and 100755 are always blobs (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:283:3 e.type === \"blob\" -> true"
+  },
+  "5gb9zo9gqj": {
+    "reason": "isAnyGitNotePath: not equivalent alone, a second guard: the folders are two digits each and the whole is 40 or 64 (the two checks below), so the leaf is even anyway (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:290:5 leaf.length % 2 === 0 -> true"
+  },
+  "63fo9lwpm6": {
+    "reason": "buildNotesTree: a tree is made only with an entry in it, the new note at least, so there is always a line (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:352:16 lines.length === 0 -> false"
+  },
+  "ik7515mh1p": {
+    "reason": "buildNotesTree: a tree is made only with an entry in it, the new note at least, so this is never read (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:352:37 \"\" -> \"Stryker was here!\""
+  },
+  "1cxr2gcs001": {
+    "reason": "parseRawCommit: not equivalent alone, a second guard: a NUL is refused wherever it stands: in the tree by isTreeSha, in a parent by the base history, in the author and committer by expectedIdent, in another header at line 394, in the message by stamp.commitMessage (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:367:7 raw.includes(0) -> false"
+  },
+  "2b9x9gw4gmy": {
+    "reason": "parseRawCommit: not equivalent alone, a second guard: the mark is dropped only at the very start, and git does not even fetch a commit that does not begin with \"tree \" (bogus commit object; held by a test) (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:370:63 true -> false"
+  },
+  "29eb4pua9ag": {
+    "reason": "parseRawCommit: not equivalent alone, a second guard: without a blank line the message becomes a piece of the headers, which is never stamp.commitMessage (line 462) (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:375:7 splitAt === -1 -> false"
+  },
+  "1k363t1cnk0": {
+    "reason": "parseRawCommit: not equivalent alone, a second guard: without a blank line the message becomes a piece of the headers, which is never stamp.commitMessage (line 462) (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:375:19 -1 -> +1"
+  },
+  "b9koii3bct": {
+    "reason": "readNoteFromCommit: Number skips white space at both ends (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:415:25 (yield* git.text([\"cat-file\", \"-s\", matches[0]!.sha])).trim() -> (yield* git.text([\"cat-file\", \"-s\", matches[0]!.sha]))"
+  },
+  "8pt87fasir": {
+    "reason": "readNoteFromCommit: git cat-file -s prints a whole number from 0 up, so neither half is ever true (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:416:9 !Number.isSafeInteger(size) || size < 0 -> false"
+  },
+  "1vx3mynivbj": {
+    "reason": "readNoteFromCommit: git cat-file -s prints a whole number from 0 up, so neither half is ever true (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:416:9 !Number.isSafeInteger(size) || size < 0 -> (!Number.isSafeInteger(size) && size < 0)"
+  },
+  "y9mec4jqr2": {
+    "reason": "readNoteFromCommit: git cat-file -s prints a whole number from 0 up (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:416:40 size < 0 -> false"
+  },
+  "19ug346lz90": {
+    "reason": "readNoteFromCommit: an empty note is refused here rather than by verifyShipStamp, which cannot parse it: the answer is the same (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:416:40 size < 0 -> size <= 0"
+  },
+  "1e1f5g18vnz": {
+    "reason": "readNoteFromCommit: not equivalent alone, a second guard: line 416 has refused a longer note already, and verifyShipStamp refuses a NUL, which JSON never holds bare (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:418:9 raw.byteLength > MAX_NOTE_BYTES || raw.includes(0) -> false"
+  },
+  "1kjhts1dvgw": {
+    "reason": "readNoteFromCommit: not equivalent alone, a second guard: line 416 has refused a longer note already, and verifyShipStamp refuses a NUL, which JSON never holds bare (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:418:9 raw.byteLength > MAX_NOTE_BYTES || raw.includes(0) -> (raw.byteLength > MAX_NOTE_BYTES && raw.includes(0))"
+  },
+  "14cyl0m2su3": {
+    "reason": "readNoteFromCommit: not equivalent alone, a second guard: the size git gave at line 416 has refused a longer note already, and verifyShipStamp measures it once more (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:418:9 raw.byteLength > MAX_NOTE_BYTES -> false"
+  },
+  "8p067nx4tw": {
+    "reason": "readNoteFromCommit: the function ends behind the empty catch, and gives undefined all the same (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:421:13 { ... -> {}"
+  },
+  "pnm57g0z7o": {
+    "reason": "verifyStampedCommitObject: not equivalent alone, a second guard: line 462 holds the message, digest trailer included, to stamp.commitMessage, and verifyShipStamp holds its digest to that trailer (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:482:37 verified.success.attestationsDigest === stamp.attestationsDigest -> true"
+  },
+  "2dvoesvqagm": {
+    "reason": "ship: one more word to redact, which is no secret and which git never says (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:593:42 [] -> [\"Stryker was here!\"]"
+  },
+  "1ndw9ujsykb": {
+    "reason": "fetchSingleRef: git rev-parse --verify prints one full object name or fails (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:668:22 isTreeSha(oid) -> true"
+  },
+  "1pup25wk87r": {
+    "reason": "pushRemoteNotes: not equivalent alone, a second guard: without the lease the push is a plain one of a commit without a parent, which git refuses as no fast-forward if notes came up meanwhile (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:738:38 \"\" -> \"Stryker was here!\""
+  },
+  "7krt1y3cvm": {
+    "reason": "findBaseCommitForTree: the tip is then found as the first line of rev-list, which begins with baseSha itself, and is the same answer (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:897:17 (yield* git.text([\"rev-parse\", `${baseSha}^{tree}`])).trim() === req.baseTreeSha -> false"
+  },
+  "2fi068bxt18": {
+    "reason": "findBaseCommitForTree: the tip is then found as the first line of rev-list, which begins with baseSha itself, and is the same answer (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:897:17 (yield* git.text([\"rev-parse\", `${baseSha}^{tree}`])).trim() -> (yield* git.text([\"rev-parse\", `${baseSha}^{tree}`]))"
+  },
+  "1z5sja16sf5": {
+    "reason": "findBaseCommitForTree: the tip is then found as the first line of rev-list, which begins with baseSha itself, and is the same answer (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:898:17 { ... -> {}"
+  },
+  "2eeyq67xcay": {
+    "reason": "findBaseCommitForTree: a line \"commit <sha>\" gives the word \"commit\", which isTreeSha at line 910 refuses, and the empty last line gives no tree (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:908:21 line.startsWith(\"commit \") || line.length === 0 -> false"
+  },
+  "a941f7ndf3": {
+    "reason": "findBaseCommitForTree: a line \"commit <sha>\" gives the word \"commit\", which isTreeSha at line 910 refuses, and the empty last line gives no tree (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:908:21 line.startsWith(\"commit \") || line.length === 0 -> (line.startsWith(\"commit \") && line.length === 0)"
+  },
+  "pya9huxnxm": {
+    "reason": "findBaseCommitForTree: a line \"commit <sha>\" gives the word \"commit\", which isTreeSha at line 910 refuses, and the empty last line gives no tree (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:908:26 startsWith -> endsWith"
+  },
+  "5mjab3y7xu": {
+    "reason": "findBaseCommitForTree: a line \"commit <sha>\" gives the word \"commit\", which isTreeSha at line 910 refuses, and the empty last line gives no tree (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:908:51 line.length === 0 -> false"
+  },
+  "28wkixdpqt7": {
+    "reason": "findBaseCommitForTree: only lines of --format=%H %T come here, whose first word is always an object name (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:910:21 commit !== undefined && isTreeSha(commit) -> true"
+  },
+  "xhla6yrp5z": {
+    "reason": "ship: not equivalent alone, a second guard: upsertPullRequest, further down, looks at the PR again and refuses a head that is not commitSha (github-api.ts:226) (ledger 2026-12-24-ship-mutation, section 7)",
+    "where": "src/ship/shipper.ts:974:21 reFetched.branchSha === existingPr.headSha -> true"
+  },
+  "19orms4xlco": {
+    "reason": "START: replace takes the first match only, and every rule with such a boundary has it first (was 1o5s9ce75w1; ledger 2026-12-23-m4-4a3 §22)",
+    "where": "src/sandbox/claude/secret-scan.ts START without its ^"
+  },
+  "610rzx8p2h": {
+    "reason": "UNBOUNDED: the boundary before a token is off already, and no rule has one but at its end (ledger 2026-12-23-m4-4a3 §22)",
+    "where": "src/sandbox/claude/secret-scan.ts UNBOUNDED /\\\\b$/ -> /\\\\b/"
+  },
+  "28yn99tk9jl": {
+    "reason": "redactText: without an escape sequence TOLD takes out what HIDING does, so the third look finds the same; the check is for speed only (ledger 2026-12-23-m4-4a3 §22)",
+    "where": "src/sandbox/claude/secret-scan.ts redactText text.includes(\"\\x1b[\") -> true"
+  },
+  "272g41gqo9": {
+    "reason": "redactText: every text includes \"\", so the same as 28yn99tk9jl (ledger 2026-12-23-m4-4a3 §22)",
+    "where": "src/sandbox/claude/secret-scan.ts redactText \"\\x1b[\" -> \"\""
+  },
+  "f8p46ryofx": {
+    "reason": "redactText gaps: a place that is no number is read as the start of plain, where the rules with their boundary have looked, and it marks nothing (ledger 2026-12-23-m4-4a3 §22)",
+    "where": "src/sandbox/claude/secret-scan.ts redactText gaps [] -> [\"Stryker was here!\"]"
+  },
+  "15cducrlmji": {
+    "reason": "listedFor: only saves the reading of a list with nothing to change in it; read and written again it is the same list (ledger 2026-12-23-m4-4a3 §25)",
+    "where": "src/sandbox/mcp-bridge.ts listedFor patterns && added.length === 0 -> false"
+  },
+  "4dv12tpu7p": {
+    "reason": "listedFor: a tool without a schema would get inputSchema undefined, which JSON.stringify leaves out (ledger 2026-12-23-m4-4a3 §25)",
+    "where": "src/sandbox/mcp-bridge.ts listedFor tool.inputSchema === undefined -> false"
+  },
+  "gi65wejek": {
+    "reason": "isType: no kind of syntax node has these words anywhere but at its start (ledger 2026-12-24-tidy-survey, gate/exports.ts)",
+    "where": "src/gate/exports.ts:160:3 /^TS(?:…)/ -> /TS(?:…)/"
+  },
+  "ldw76g5u0k": {
+    "reason": "read: the limit is a round number for what takes too long; one character sooner is as good, and gives up (ledger 2026-12-24-tidy-survey, gate/exports.ts)",
+    "where": "src/gate/exports.ts:207:13 length > MAX_SIGNATURES -> length >= MAX_SIGNATURES"
+  },
+  "8845n6smvi": {
+    "reason": "read: each text is one JSON object, so where one ends and the next begins is plain without a separator (ledger 2026-12-24-tidy-survey, gate/exports.ts)",
+    "where": "src/gate/exports.ts:210:70 \"\\n\" -> \"\""
+  },
+  "1a5caf4y3ci": {
+    "reason": "read: a function that ends without a return gives undefined all the same (ledger 2026-12-24-tidy-survey, gate/exports.ts)",
+    "where": "src/gate/exports.ts:213:11 catch { return undefined; } -> {}"
+  },
+  "1snhy0oiz9w": {
+    "reason": "protects: the entry and the path are folded the same way, to either case (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/claude/secret-scan.ts:350:71 toLowerCase -> toUpperCase"
+  },
+  "m8hsoujbfz": {
+    "reason": "protects: asks once more what was asked, for the same answer (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/claude/secret-scan.ts:357:7 glob !== entry -> true"
+  },
+  "1mduh98563v": {
+    "reason": "install: the name of a folder that is deleted at the end (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:131:50 \".new-\" -> \"\""
+  },
+  "16f4q79n032": {
+    "reason": "install: the file is new in a folder just made for this user alone (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:137:35 { mode: 0o600, flag: \"wx\" } -> {}"
+  },
+  "1bbsfb9vqr1": {
+    "reason": "install: the file is new in a folder just made for this user alone (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:137:56 \"wx\" -> \"\""
+  },
+  "10jmarace4d": {
+    "reason": "install: the test machines have a tar in both places, so the other one is taken (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:138:18 \"/usr/bin/tar\" -> \"\""
+  },
+  "18xp8pa3wm3": {
+    "reason": "install: the test machines have a tar in both places, so the other one is taken (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:138:34 \"/bin/tar\" -> \"\""
+  },
+  "1sz5usv2j06": {
+    "reason": "install: the words for a machine with no tar, which no test machine is (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:139:44 \"there is no tar in /usr/bin or /bin\" -> \"\""
+  },
+  "1suzl4puyi8": {
+    "reason": "install: unpacks the README too, into a folder that is deleted; the program is known by its hash (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:140:66 \"gitleaks\" -> \"\""
+  },
+  "dyu5un0by8": {
+    "reason": "install: with no PATH tar finds gzip in the system's default places, the same ones (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:141:12 { PATH: \"/usr/bin:/bin\" } -> {}"
+  },
+  "1vo4fi3rrrk": {
+    "reason": "install: force matters only for a folder somebody else deleted meanwhile (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:153:44 true -> false"
+  },
+  "2ezpxd7zlqd": {
+    "reason": "ensureGitleaks: the default place is in the user's real home, where no test may write (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:165:41 \".fcktory\" -> \"\""
+  },
+  "2983qshy13m": {
+    "reason": "ensureGitleaks: the default place is in the user's real home, where no test may write (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:165:53 \"tools\" -> \"\""
+  },
+  "m36alj1ito": {
+    "reason": "inputOf: an empty chunk writes nothing (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:222:9 text.byteLength > 0 -> true"
+  },
+  "2a9qd07e6a8": {
+    "reason": "inputOf: an empty chunk writes nothing (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:222:9 text.byteLength > 0 -> text.byteLength >= 0"
+  },
+  "26v4pdxxzs8": {
+    "reason": "gitleaksFinds: only asked whether it is true (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:258:15 false -> undefined"
+  },
+  "8aw1x10m34": {
+    "reason": "uniqueSorted: no two of a Set are equal (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/gate/risk.ts:116:40 a < b -> a <= b"
+  },
+  "29szb12xvzv": {
+    "reason": "GitleaksError: a tag nobody reads; it is told by its message (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:30:53 \"GitleaksError\" -> \"\""
+  },
+  "1ktzd6doone": {
+    "reason": "PINS: a wrong hash of the program refuses every program, so no AI is started; the real one is installed by gitleaks.it.test.ts (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:46:13 \"ba52fb1bfabbcde42f032afad3d6e0b19dff8ed105229a16e7caa338... -> \"\""
+  },
+  "1kjz269j82n": {
+    "reason": "PINS: a wrong hash of the program refuses every program, so no AI is started; the real one is installed by gitleaks.it.test.ts (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:50:13 \"cee01fea7173f1b779dff188e1c26ecbcb4027d394acc573b23aaf0b... -> \"\""
+  },
+  "ee6pzt9mrh": {
+    "reason": "PINS: a wrong hash of the program refuses every program, so no AI is started; the real one is installed by gitleaks.it.test.ts (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:54:13 \"00e91bbe655bd7c47753e8cfe61cb76ea1a5d7e7702fe161ee40102b... -> \"\""
+  },
+  "b0j8y4ixth": {
+    "reason": "PINS: a wrong hash of the program refuses every program, so no AI is started; the real one is installed by gitleaks.it.test.ts (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:58:13 \"88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299... -> \"\""
+  },
+  "11xy4p3beeh": {
+    "reason": "ReadyGitleaks: a name nobody reads (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/sandbox/ai/gitleaks.ts:187:3 \"fcktory/sandbox/ReadyGitleaks\" -> \"\""
+  },
+  "zkhjdyr92u": {
+    "reason": "AUTH_OR_DB_GLOBS: **/*auth* matches every name that begins with oauth (ledger 2026-12-26-own-checks-vs-oracles, section 11)",
+    "where": "src/gate/risk.ts:93:3 \"**/oauth*\" -> \"\""
+  },
+  "14vo7a4hpe3": {
+    "reason": "namesIn: only for a key of slashes alone, and joined again neither is that key (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/bun-lock.ts:84:94 [] -> [\"Stryker was here!\"]"
+  },
+  "191jgztvvo9": {
+    "reason": "spelledOut: that one letter is part of no name looked for, and as written as its spelling is (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/credentials.ts:23:12 code > 0x10_ffff -> code >= 0x10_ffff"
+  },
+  "1cp48f35nxu": {
+    "reason": "passedInVitest: without the return the report stays undefined, and what is read of {} is undefined too (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/check-outcome.ts:29:11 { return undefined; } -> {}"
+  },
+  "1g2pocpnpd3": {
+    "reason": "sorted: the text for a value that is not there, which no JSON is, on both sides alike (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/changes.ts:72:8 \"\" -> \"Stryker was here!\""
+  },
+  "1gx0p5rqg32": {
+    "reason": "notFetched: the first of the default is not read, and the second is still undefined (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/fetched.ts:22:63 [] -> [\"Stryker was here!\"]"
+  },
+  "1lop7m2hah2": {
+    "reason": "kindOf: only compared with its own results, and still another text than for a build (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/fetched.ts:10:56 \"\" -> \"Stryker was here!\""
+  },
+  "1qg8qp1jol3": {
+    "reason": "LOCKFILES: what bun.lock is called is never said, for it is the one supported (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/manager.ts:18:16 \"bun\" -> \"\""
+  },
+  "1qp42o5x0i2": {
+    "reason": "topOf: only \"refused\" is asked after (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/manager.ts:44:34 \"top\" -> \"\""
+  },
+  "1xqgffhpa4": {
+    "reason": "sorted: the other way round on both sides alike, and only compared (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/changes.ts:70:73 a < b -> a >= b"
+  },
+  "1xtm8etqih1": {
+    "reason": "targetOf: the name goes on up to the next \"@\" or the end, so one of the two is always there (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/bun-lock.ts:88:3 /^npm:(@?[^@]+)(?:@|$)/ -> /^npm:(@?[^@]+)(?:@|)/"
+  },
+  "2649cpkkh52": {
+    "reason": "reasonOf: the first of the default is not read, and the name is still undefined (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/resolved.ts:61:57 [] -> [\"Stryker was here!\"]"
+  },
+  "2dculx3uccm": {
+    "reason": "TOML_VALUE: its last form takes any text, the empty one too, so it is always found at the start (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/credentials.ts:17:20 /^(?:\"((?:[^\"\\\\]|\\\\.)*)\"(?!\")|'([^']*)'(?!')|([^\\s,}]*))/ -> /(?:\"((?:[^\"\\\\]|\\\\.)*)\"(?!\")|'([^']*)'(?!')|([^\\s,}]*))/"
+  },
+  "2fc3c0vhjh7": {
+    "reason": "decoded: neither text is a package's name, which is all it is asked (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/resolved.ts:51:12 \"\" -> \"Stryker was here!\""
+  },
+  "4qlvjef8rk": {
+    "reason": "vitestMode: no path of vitest's or vp's either way, for a \"--\" with nothing after it (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/check-outcome.ts:156:35 \"\" -> \"Stryker was here!\""
+  },
+  "aa0n7amqo1": {
+    "reason": "dependencyChanges: the default is no package's name, so no dependency is ever compared with it (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/changes.ts:177:94 [] -> [\"Stryker was here!\"]"
+  },
+  "fwgvfwwqhx": {
+    "reason": "valueOf: with a letter before the quotes what is left keeps the first quote, so it is as written as the whole (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/credentials.ts:36:12 /^([\"']).*\\1$/ -> /([\"']).*\\1$/"
+  },
+  "n2qjh10bp5": {
+    "reason": "filesFor: only \"refused\" is asked after (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/plan.ts:115:18 \"files\" -> \"\""
+  },
+  "n66e3m1j8g": {
+    "reason": "sorted: two names of one table are never equal (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/changes.ts:70:73 a < b -> a <= b"
+  },
+  "o8uqun9xtd": {
+    "reason": "kindOf: only compared with its own results, and still another text than for a prerelease (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/fetched.ts:10:35 \"\" -> \"Stryker was here!\""
+  },
+  "ohrfpbgce2": {
+    "reason": "bunProblem: neither text begins as a file to run does (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/check-outcome.ts:183:32 \"\" -> \"Stryker was here!\""
+  },
+  "t3ovn2av4h": {
+    "reason": "placeOf: the place is then under a name of nothing, \"/x\", which no key is; the next looked at is the top (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/bun-lock.ts:152:18 name === undefined -> false"
+  },
+  "ujnqlvhgq6": {
+    "reason": "valueOf: with letters after the quotes what is left keeps the second quote, so it is as written as the whole (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/credentials.ts:36:12 /^([\"']).*\\1$/ -> /^([\"']).*\\1/"
+  },
+  "xq2hs4iqy5": {
+    "reason": "asksOf: only \"refused\" and \"nothing\" are asked after (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/manager.ts:62:37 \"something\" -> \"\""
+  },
+  "zevvu3vxbo": {
+    "reason": "FOLDER: its first part takes any text from the start on (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/fetched.ts:7:16 /^(.+)@(\\d+\\.\\d+\\.\\d+)(-[0-9a-f]+)?(\\+[0-9A-Fa-f]+)?@@@\\d+$/ -> /(.+)@(\\d+\\.\\d+\\.\\d+)(-[0-9a-f]+)?(\\+[0-9A-Fa-f]+)?@@@\\d+$/"
+  },
+  "246urysxgp3": {
+    "reason": "placeOf: no key is under a name like the default, so the next looked at is the top (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/bun-lock.ts:152 [] -> [\"Stryker was here!\"]"
+  },
+  "2e072a0pua1": {
+    "reason": "checkAsked: a workspace's line always has its key's last name (lineOf), so it is never refused here (ledger 2026-12-26-deps-install, mutation section)",
+    "where": "src/tools/deps/bun-lock.ts:211 line.kind === \"npm\" -> true"
+  },
+  "qepf9n3ooz": {
+    "reason": "whatEachGets: no key of a lock is either text, so none is found by the default (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/bun-lock.ts:354:61 \"\" -> \"Stryker was here!\""
+  },
+  "ac2cykjj8e": {
+    "reason": "whatEachGets: a path that is undefined, and movesOf alone reads it, asking for just that (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/bun-lock.ts:358:35 path === undefined -> false"
+  },
+  "27iqsaki14s": {
+    "reason": "catalogAsked: with \"s\" the text goes on to the end by itself (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/catalog.ts:16:16 /^[\\t-\\r ]*catalog:(.*)$/s -> /^[\\t-\\r ]*catalog:(.*)/s"
+  },
+  "xt43uezgxl": {
+    "reason": "catalogsIn: an empty main catalog has as little as none, wherever one is looked up or compared (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/catalog.ts:58:7 main.length === 0 -> false"
+  },
+  "1bj0n62ar3g": {
+    "reason": "overridesIn: only for a \".\" under nothing, and there only the name in the refusal (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/catalog.ts:87:53 \"\" -> \"Stryker was here!\""
+  },
+  "1a6pm3n22tq": {
+    "reason": "overridesIn: with \"s\" the text goes on to the end by itself (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/catalog.ts:92:52 /(.)@.*$/s -> /(.)@.*/s"
+  },
+  "foagh0hf5r": {
+    "reason": "overridesIn: only for a key with a line break after its \"@\", and there it refuses more, never less (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/catalog.ts:92:52 /(.)@.*$/s -> /(.)@.*$/"
+  },
+  "1bn2ea7kpy5": {
+    "reason": "askedOfCatalogs: writtenOut has every other version as it is, so none of them is told of (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/changes.ts:131:33 catalogAsked(spec) !== undefined -> true"
+  },
+  "ka94amcuqh": {
+    "reason": "compare: no catalog has the name of the default, so nothing is compared with nothing (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/changes.ts:150:93 [] -> [\"Stryker was here!\"]"
+  },
+  "tr9yzpf96g": {
+    "reason": "credentialsIn: what NAMED took by \".\" has no line break in it, so it goes on to the end by itself (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/credentials.ts:35:32 /[;#].*$/ -> /[;#].*/"
+  },
+  "u0g6fd4zud": {
+    "reason": "omitsPeers: neither text sets a peer (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/fetched.ts:26:26 \"\" -> \"Stryker was here!\""
+  },
+  "14h5o8mcrew": {
+    "reason": "omitsPeers: the first of the default is not read, and the key is still undefined (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/fetched.ts:39:50 [] -> [\"Stryker was here!\"]"
+  },
+  "1l4qwyyihh1": {
+    "reason": "filesFor: only \"refused\" is asked after (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/plan.ts:124:11 \"files\" -> \"\""
+  },
+  "14y39rk4pfx": {
+    "reason": "packageChanges: the default is no package's name, so none is told of by it (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/resolved.ts:156:31 [] -> [\"Stryker was here!\"]"
+  },
+  "1lojii3hx1d": {
+    "reason": "packageChanges: the default is no package's name, so none is told of by it (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/resolved.ts:157:32 [] -> [\"Stryker was here!\"]"
+  },
+  "231kqkbn2wt": {
+    "reason": "depsKeyOf: still one part more than the key with peers has (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/store-key.ts:53:66 \"no peers\" -> \"\""
+  },
+  "lql91ke3g3": {
+    "reason": "depsKeyOf: the same part more in every key with peers, and still not that of one without (ledger 2026-12-27-deps-catalog, mutation section)",
+    "where": "src/tools/deps/store-key.ts:53:80 [] -> [\"Stryker was here!\"]"
+  }
+}
