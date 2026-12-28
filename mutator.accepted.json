@@ -63,10 +63,6 @@
     "reason": "startRun, quota: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
     "where": "src/engine/start.ts:182:15 own.quota === undefined -> false"
   },
-  "1jp9crzxrqm": {
-    "reason": "turnsOf, known: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3c, mutation section)",
-    "where": "src/engine/turn.ts:143:34 resumeAt === undefined -> false"
-  },
   "1k1vv1t4au2": {
     "reason": "marksOf: what is nowhere meets nothing, so it is alone in its group, where some is every (ledger 2026-12-23-m4-4b1, mutation section)",
     "where": "src/engine/reconcile.ts:160:25 some -> every"
@@ -74,10 +70,6 @@
   "1ka86pbqjcu": {
     "reason": "standing, then: page.at(1) reads on from the page's second event, or ends after a page of one; what is read again is recorded again in the same order, which leaves the same state (ledger 2026-12-23-m4-3a3c, mutation section)",
     "where": "src/quota/ledger.ts:101:34 -1 -> +1"
-  },
-  "1my5wxeqfpw": {
-    "reason": "asText: the caller only asks whether there is none, one or more: found beyond the second, a place changes the time, not the answer (ledger 2026-12-23-m4-4b1, mutation section)",
-    "where": "src/engine/quote.ts:56:41 found.length < 2 -> true"
   },
   "1o7k0itqybf": {
     "reason": "sharedWith: what is behind a missed AI is in its lost branch, so in the first segment of its scope at the least; end is never 0 (ledger 2026-12-23-m4-3a3c, mutation section)",
@@ -142,14 +134,6 @@
   "2cbdnmt445m": {
     "reason": "stepHeld join.resolved: an event of this type always names its node, and no node is named \"\" or that text, so the key matches nothing either way (ledger 2026-12-23-m4-3a1)",
     "where": "src/reducer/reduce-run.ts:210:56 \"\" -> \"Stryker was here!\""
-  },
-  "2etx6g6snb8": {
-    "reason": "HIDING: one character at a time takes out the same ones at the same places; the + is for speed only (ledger 2026-12-22-m4-2b, mutation section)",
-    "where": "src/sandbox/claude/secret-scan.ts:125:16 /[\\p{Cc}\\p{Cf}]+/gu -> /[\\p{Cc}\\p{Cf}]/gu"
-  },
-  "2fjuj5gsrko": {
-    "reason": "start.ts reopenRun: `X === undefined ? {} : { k: X }` -> false only adds `instructions: undefined` to the spec, which checked() reads as `spec.instructions ?? {}` like a missing key (ledger 2026-12-19-w0b §23-3)",
-    "where": "src/engine/start.ts:163:11 recorded.instructions === undefined -> false"
   },
   "2gn67ya8sy7": {
     "reason": "turnsOf, over: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
@@ -242,14 +226,6 @@
   "ji1fc2eq19": {
     "reason": "missedOf: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3c, mutation section)",
     "where": "src/engine/missing.ts:47:19 resumeAt === undefined -> false"
-  },
-  "jvmlpkr54p": {
-    "reason": "turnsOf, started: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3c, mutation section)",
-    "where": "src/engine/turn.ts:130:51 switched === undefined -> false"
-  },
-  "nd2admbt4t": {
-    "reason": "reopenRun, quota: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-23-m4-3a3b, mutation section)",
-    "where": "src/engine/start.ts:227:11 recorded.quota === undefined -> false"
   },
   "nk5sgr3ggg": {
     "reason": "services.ts: a service's key is only matched against itself; any string distinct from the other services' keys works (ledger 2026-12-19-w0b §14-5, §17)",
@@ -651,10 +627,6 @@
     "reason": "redactText: every text includes \"\", so the same as 28yn99tk9jl (ledger 2026-12-23-m4-4a3 §22)",
     "where": "src/sandbox/claude/secret-scan.ts redactText \"\\x1b[\" -> \"\""
   },
-  "f8p46ryofx": {
-    "reason": "redactText gaps: a place that is no number is read as the start of plain, where the rules with their boundary have looked, and it marks nothing (ledger 2026-12-23-m4-4a3 §22)",
-    "where": "src/sandbox/claude/secret-scan.ts redactText gaps [] -> [\"Stryker was here!\"]"
-  },
   "15cducrlmji": {
     "reason": "listedFor: only saves the reading of a list with nothing to change in it; read and written again it is the same list (ledger 2026-12-23-m4-4a3 §25)",
     "where": "src/sandbox/mcp-bridge.ts listedFor patterns && added.length === 0 -> false"
@@ -839,10 +811,6 @@
     "reason": "valueOf: with a letter before the quotes what is left keeps the first quote, so it is as written as the whole (ledger 2026-12-26-deps-install, mutation section)",
     "where": "src/tools/deps/credentials.ts:36:12 /^([\"']).*\\1$/ -> /([\"']).*\\1$/"
   },
-  "n2qjh10bp5": {
-    "reason": "filesFor: only \"refused\" is asked after (ledger 2026-12-26-deps-install, mutation section)",
-    "where": "src/tools/deps/plan.ts:115:18 \"files\" -> \"\""
-  },
   "n66e3m1j8g": {
     "reason": "sorted: two names of one table are never equal (ledger 2026-12-26-deps-install, mutation section)",
     "where": "src/tools/deps/changes.ts:70:73 a < b -> a <= b"
@@ -850,10 +818,6 @@
   "o8uqun9xtd": {
     "reason": "kindOf: only compared with its own results, and still another text than for a prerelease (ledger 2026-12-26-deps-install, mutation section)",
     "where": "src/tools/deps/fetched.ts:10:35 \"\" -> \"Stryker was here!\""
-  },
-  "ohrfpbgce2": {
-    "reason": "bunProblem: neither text begins as a file to run does (ledger 2026-12-26-deps-install, mutation section)",
-    "where": "src/tools/check-outcome.ts:183:32 \"\" -> \"Stryker was here!\""
   },
   "t3ovn2av4h": {
     "reason": "placeOf: the place is then under a name of nothing, \"/x\", which no key is; the next looked at is the top (ledger 2026-12-26-deps-install, mutation section)",
@@ -946,5 +910,121 @@
   "lql91ke3g3": {
     "reason": "depsKeyOf: the same part more in every key with peers, and still not that of one without (ledger 2026-12-27-deps-catalog, mutation section)",
     "where": "src/tools/deps/store-key.ts:53:80 [] -> [\"Stryker was here!\"]"
+  },
+  "1gxktvqcoak": {
+    "reason": "inputOf, finished: its key is read only for a proof right after a check, and the first event, the only one right after seq 0, is run.created (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:215:27 \"\" -> \"Stryker was here!\""
+  },
+  "t7wx1ugkzm": {
+    "reason": "inputOf, said: comparedFor and wordsOf pick the kinds of event they read themselves; the filter only keeps the list short (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:227:13 FINDINGS.has(e.type) -> true"
+  },
+  "1znboa54sdx": {
+    "reason": "inputOf, gates: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:257:17 selectedKey === undefined -> false"
+  },
+  "1zwok3dczcu": {
+    "reason": "eventsOf: a page may reach past end as it is, so every caller takes more than it asked for; one more page is no other answer (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:341:25 after < end -> after <= end"
+  },
+  "jwxc6uu6wu": {
+    "reason": "endAi: the key is there with undefined instead of absent, and the store drops it as it writes the event (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:487:21 quota === undefined -> false"
+  },
+  "i8st5fwffl": {
+    "reason": "closeFailedActor: nobody else ends the actor of an attempt the broker failed while the run goes on, and once the run ended the store refuses the write, which is passed over (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:565:9 now.run.actors[ids.actorId]?.active !== true -> false"
+  },
+  "u39besdwyh": {
+    "reason": "startAi: a failed attempt that still runs is taken by the branch before, so one that runs here submitted (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:724:40 out._tag === \"submitted\" -> true"
+  },
+  "1ypnjzt7ula": {
+    "reason": "startAi: an attempt that submitted is sealing, running or failed while the run goes on; after its end the store refuses the write and the driver folds again (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:724:68 status === \"running\" -> true"
+  },
+  "fw0ema9hn7": {
+    "reason": "openGate: this refusal comes only when the log moved past the claim, and the driver reads a refusal's reason only when it did not (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:862:43 \"run ended before Gate preparation\" -> \"\""
+  },
+  "1vv3609fpw2": {
+    "reason": "ship: with nothing to ship no part is called, and the store fences the write that follows all the same (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:955:9 attestations !== undefined -> true"
+  },
+  "hic1k5y2uk": {
+    "reason": "inputOf, hasReview: run.created is the first event of every log and sets it before anything reads it (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:205:21 false -> true"
+  },
+  "c8tjuvgk03": {
+    "reason": "inputOf, quota: missingAt and outdatedBy pick the kinds of event they read themselves, and a node's first event is its node.queued, which the list holds either way (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:226:13 MISSING.has(e.type) -> true"
+  },
+  "1fhnudwz126": {
+    "reason": "inputOf, key: read only for a sealed execution, an answered Gate and a finished check, which all name their node (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:229:55 \"\" -> \"Stryker was here!\""
+  },
+  "1pzctpn9gkt": {
+    "reason": "inputOf, ports: the store seals only an execution that is sealing, at the same scope, so its submission was read before it (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:248:15 port !== undefined -> true"
+  },
+  "2ddukjgft0x": {
+    "reason": "inputOf, gates: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:258:17 comment === undefined -> false"
+  },
+  "1qrnszctkkd": {
+    "reason": "inputOf, checks: the key is there with undefined instead of absent; JSON and every reader take the two alike (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:268:17 report === undefined -> false"
+  },
+  "13zma9yckhy": {
+    "reason": "inputOf, toVerify: it is handed on to a verifier alone; working it out for another only reads the log (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:297:22 isVerifier -> true"
+  },
+  "18558ujczqu": {
+    "reason": "endAi: the key is there with undefined instead of absent, and the store drops it as it writes the event (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:486:21 end.sealRefused === undefined -> false"
+  },
+  "2eqfq20mx9e": {
+    "reason": "startAi: what the row fails for besides a refusal is a lost lease, which the drive ends as lost either way, and a port schema that doctor let through, which is none (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:597:9 REFUSALS.has(error._tag) -> true"
+  },
+  "1uhvcvy0l7g": {
+    "reason": "startAi: after the claim nobody but this step begins an attempt of the node, so one that runs is this one (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:627:75 view.execId !== execId -> false"
+  },
+  "id15y1ekog": {
+    "reason": "startAi: this refusal comes only when the log moved past the claim, and the driver reads a refusal's reason only when it did not (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:628:47 \"the run moved on before the AI started\" -> \"\""
+  },
+  "2g71t92r98a": {
+    "reason": "startAi: an attempt that ended is sealing, running or failed while the run goes on; after its end the store refuses the write and the driver folds again (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:724:16 status === \"failed\" || (out._tag === \"submitted\" && status === \"running\") -> true"
+  },
+  "9qglo18658": {
+    "reason": "startAi: a failed attempt that still runs is taken by the branch before; what is left is one that submitted after the run ended, which the store refuses (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:724:40 out._tag === \"submitted\" && status === \"running\" -> out._tag === \"submitted\" || status === \"running\""
+  },
+  "9qgd9ybc9d": {
+    "reason": "runTool: with the proof at hand no runner is called, and the store fences the write that follows all the same (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:769:9 !cached -> true"
+  },
+  "1br695zsmpw": {
+    "reason": "openGate: the key is there with undefined instead of absent, and the store drops it as it writes the event (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:923:15 findings === undefined -> false"
+  },
+  "cmkwkw005u": {
+    "reason": "ship: this refusal comes only when the log moved past the claim, and the driver reads a refusal's reason only when it did not (ledger 2026-12-28-core-next)",
+    "where": "src/engine/moves.ts:946:43 \"run ended before ship\" -> \"\""
+  },
+  "s8ob37xfjx": {
+    "reason": "regionIndex: nothing reads whether the root is a shadow; shadowedIn stops below it (ledger 2026-12-28-core-next)",
+    "where": "src/engine/region.ts:79:13 false -> true"
+  },
+  "19w22ob239g": {
+    "reason": "shadowedIn: its callers pass a node of the region, so the walk ends at the region before it reaches the root (ledger 2026-12-28-core-next)",
+    "where": "src/engine/region.ts:180:66 key !== ROOT -> true"
+  },
+  "1f1ihrt31rn": {
+    "reason": "HIDING: one character at a time takes out the same ones at the same places; the + is for speed only (ledger 2026-12-22-m4-2b, mutation section)",
+    "where": "src/sandbox/claude/secret-scan.ts:159:23 /[\\p{Cc}\\p{Cf}]+/gu -> /[\\p{Cc}\\p{Cf}]/gu"
   }
 }

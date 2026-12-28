@@ -120,7 +120,7 @@
 
 - **一覧は削らない**：外せるのは多くて約 3%（`src/sandbox/claude/prompt.ts` の文面、`src/engine/quote.ts`、`src/sandbox/ai/last-words.ts`）で、手間は変わらない。重さの元は一覧の広さではなく、どんな変更にも同じ手順が要ること。
 - **`prompt.ts` の分割は後回し**：分けるなら、中核に残すのは `fenced`・注意書き（`DATA_NOTE`）・見出しの扱い（`headed`）・長さの上限の約 60 行。「外から来た文字が囲みの外に出ない」性質試験を足すことが条件で、足せないなら今のまま中核に置く。
-- **中核に足す**：`src/engine/moves.ts`（証跡を書く条件、証跡の再利用、出荷直前の照合）、`src/engine/run-machine.ts`（Run が受け付ける遷移）、`src/ir/ports.ts`（進んでよい port）、`src/engine/region.ts`。`drive.ts`・`moves.ts` を外に置いた理由は「夜間の変異テストで見る」だった（[`review/ledgers/2026-12-24-m4-acceptance.md`](./review/ledgers/2026-12-24-m4-acceptance.md)）が、夜間の実行は 2026-12-25 に止めたので前提が無くなった。借りた機械で生き残りを測ってから入れる（`drive.ts`＋`moves.ts` は 2026-12-25 の時点で 108 件）。それまでは `coreNext` に書く。`drive.ts` はその後。
+- **中核に足す**：`src/engine/moves.ts`（証跡を書く条件、証跡の再利用、出荷直前の照合）、`src/engine/run-machine.ts`（Run が受け付ける遷移）、`src/ir/ports.ts`（進んでよい port）、`src/engine/region.ts`。`drive.ts`・`moves.ts` を外に置いた理由は「夜間の変異テストで見る」だった（[`review/ledgers/2026-12-24-m4-acceptance.md`](./review/ledgers/2026-12-24-m4-acceptance.md)）が、夜間の実行は 2026-12-25 に止めたので前提が無くなった。借りた機械で生き残りを測ってから入れる（`drive.ts`＋`moves.ts` は 2026-12-25 の時点で 108 件）。それまでは `coreNext` に書く。`drive.ts` はその後。 同じ日に借りた機械で全体を測り、4 ファイルとも中核に入れた（`run-machine.ts` は `src/store/` へ移した。生き残りの扱いは [`review/ledgers/2026-12-28-core-next.md`](review/ledgers/2026-12-28-core-next.md)）。
 - **監査だけ必須の欄を作る**：`src/sandbox/mac/group.ts` は全体が変異の対象外で、`own-dirs.ts` も事故のあった行は対象外。ドライバも同じ。変異の一覧に足しても変異は増えず、変異に向かない。間違えると利用者のファイルやプロセスに届くので、監査は必須にする（`auditOnly`）。
 - **見つかった穴**：中核のファイルを名前で挙げているフォルダでは、中核のファイルから切り出した新しいファイルは一覧に無く、`verify diff` が何も言わずに変異を飛ばしていた。どのファイルも `core`・`coreNext`・`auditOnly`・`outside` のどれか 1 つに書くことにし、書いていないファイルがあれば `test/scripts/core-list.test.ts` が落ちる。
 
