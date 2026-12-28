@@ -1,5 +1,7 @@
-import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { modelsFor, named, reads } from "../../scripts/models-plan.ts";
 
@@ -118,16 +120,33 @@ describe("check-models, run for real", () => {
     expect(parallel.length).toBeGreaterThan(10);
   });
 
-  // A check cut short: the smallest model, with far less time than Node takes to start.
+  // A check cut short: the smallest model, with far less time than Node takes to start. Another
+  // work tree's checker of the same model may run on the machine (the four shares of a rented
+  // cold): one is started here, and is none of ours.
   it("says undecided of a check that ran out of time, fails, and leaves no checker behind", () => {
-    const result = run(["m3-gate-ship"], { CHECK_MODELS_SECONDS: "0.2" });
-    expect(result.status).toBe(1);
-    expect(result.stdout).toMatch(/all rules: undecided \(no answer in 0\.2s\)/);
-    expect(result.stdout).not.toMatch(/all rules: exit/);
-    const left = spawnSync("ps", ["-A", "-o", "args"], { encoding: "utf8" }).stdout;
-    // The checker's own command line, from its first word: not a shell that only names it.
-    const checker = /^\S+ (?:--\S+ )*\S*[/\\]dist[/\\]cli\.js \S*m3-gate-ship\S* -noTE$/;
-    expect(left.split("\n").filter((line) => checker.test(line.trim()))).toEqual([]);
+    const elsewhere = mkdtempSync(join(tmpdir(), "fck-models-"));
+    mkdirSync(join(elsewhere, "dist"));
+    writeFileSync(join(elsewhere, "dist", "cli.js"), "setTimeout(() => {}, 120_000);\n");
+    const other = spawn(
+      process.execPath,
+      [join(elsewhere, "dist", "cli.js"), join(elsewhere, "m3-gate-ship.tla.ts"), "-noTE"],
+      { stdio: "ignore" },
+    );
+    try {
+      const result = run(["m3-gate-ship"], { CHECK_MODELS_SECONDS: "0.2" });
+      expect(result.status).toBe(1);
+      expect(result.stdout).toMatch(/all rules: undecided \(no answer in 0\.2s\)/);
+      expect(result.stdout).not.toMatch(/all rules: exit/);
+      const left = spawnSync("ps", ["-A", "-o", "args"], { encoding: "utf8" }).stdout;
+      // The checker's own command line, from its first word: not a shell that only names it.
+      const checker = /^\S+ (?:--\S+ )*\S*[/\\]dist[/\\]cli\.js (\S*m3-gate-ship\S*) -noTE$/;
+      const models = left.split("\n").flatMap((line) => checker.exec(line.trim())?.[1] ?? []);
+      expect(models).toContain(join(elsewhere, "m3-gate-ship.tla.ts"));
+      expect(models.filter((model) => model.startsWith(`${ROOT}${sep}`))).toEqual([]);
+    } finally {
+      other.kill("SIGKILL");
+      rmSync(elsewhere, { recursive: true, force: true });
+    }
   }, 120_000);
 
   it("names what it would check, and checks none of it", () => {
