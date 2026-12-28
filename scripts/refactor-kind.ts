@@ -204,11 +204,6 @@ export const judge = (changes: ReadonlyArray<Changed>, core: ReadonlyArray<strin
     sources.flatMap(({ before }) => marks(before)),
   );
   if (shut.length > 0) why.push(`shut out of mutation, and was not: ${shown(shut[0] ?? "")}`);
-  if (sources.some(({ path, before }) => before !== undefined && inCore(path, coreBefore)))
-    for (const { path, before, after } of sources)
-      if (before === undefined && after !== undefined && !inCore(path, core))
-        why.push(`${path}: new beside a change to the core, and not in the core of ${CORE}`);
-
   const all = (end: "before" | "after", globs?: ReadonlyArray<string>) =>
     sources.flatMap((changed) => {
       const source = changed[end];
@@ -219,11 +214,16 @@ export const judge = (changes: ReadonlyArray<Changed>, core: ReadonlyArray<strin
   const kept = new Set(is);
   const left = lacking(all("before", coreBefore), all("after", core)).filter((d) => kept.has(d));
   for (const definition of left) why.push(`leaves the core: ${shown(definition)}`);
+  // What is cut out of a definition of the core is the core's too, wherever it is put.
+  const anew = lacking(is, was);
+  if (lacking(all("before", coreBefore), is).length > 0)
+    for (const definition of lacking(anew, lacking(all("after", core), was)))
+      why.push(`written anew outside the core, with one of the core: ${shown(definition)}`);
   if (why.length > 0) return { kind: "neither", why };
 
   const rewritten = [
     ...lacking(was, is).map((definition) => `- ${shown(definition)}`),
-    ...lacking(is, was).map((definition) => `+ ${shown(definition)}`),
+    ...anew.map((definition) => `+ ${shown(definition)}`),
   ];
   return rewritten.length === 0 ? { kind: "move", why: [] } : { kind: "split", why: rewritten };
 };
