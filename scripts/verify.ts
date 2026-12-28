@@ -96,6 +96,7 @@ const FALLOW_KEYS = new Set([
   "supportEntry",
   "ignoreDependencies",
   "bannedDependencies",
+  "boundaries",
   "rules",
 ]);
 
@@ -111,6 +112,7 @@ const FALLOW_RULES = [
   "unresolved-imports",
   "circular-dependencies",
   "policy-violation",
+  "boundary-violation",
 ];
 
 const MACHINE_PACKAGE = "@typeonce/effect-machine";
@@ -398,6 +400,23 @@ const fallowConfigProblems = (config: Record<string, unknown>): ReadonlyArray<st
   }
   const weakened = ruleNames.filter((name) => rules[name] !== "error");
   if (weakened.length > 0) problems.push(`rules weakened from "error": ${weakened.join(", ")}`);
+  // The layers (AGENTS.md「ディレクトリ」): without zones, or with files left out, nothing is checked.
+  const boundaries = (config.boundaries ?? {}) as {
+    zones?: ReadonlyArray<unknown>;
+    rules?: ReadonlyArray<unknown>;
+    coverage?: { requireAllFiles?: unknown };
+  };
+  if (!Array.isArray(boundaries.zones) || boundaries.zones.length === 0) {
+    problems.push("boundaries must name the layers as zones");
+  } else if (
+    !Array.isArray(boundaries.rules) ||
+    boundaries.rules.length !== boundaries.zones.length
+  ) {
+    problems.push("boundaries must have one rule for each zone");
+  }
+  if (boundaries.coverage?.requireAllFiles !== true) {
+    problems.push("boundaries.coverage.requireAllFiles must be true");
+  }
   return problems;
 };
 
@@ -417,7 +436,7 @@ const checkDeadCode = (): Outcome => {
     return fail(issues.map(([kind, count]) => `${kind}: ${count}`).join("\n") || tail(run));
   }
   return ok(
-    `0 issues (unused files/exports/types/dependencies, cycles); ${FALLOW_RULES.length} rules at "error"; ignored unwired: ${ignored.length}`,
+    `0 issues (unused files/exports/types/dependencies, cycles, layers); ${FALLOW_RULES.length} rules at "error"; ignored unwired: ${ignored.length}`,
   );
 };
 
