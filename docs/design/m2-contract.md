@@ -83,7 +83,7 @@ M2 本体は並列で進める（エンジン列・隔離列・CLI 接続など�
 ### 4-1. 置き方
 
 - `models/run-writers.tla.ts`：模型本体（約 240 行、fcktory のコードは import しない手書き）。`src/` の外で、`tsconfig.json` の `include` に入らないので型検査とミューテーションの対象外。先頭の `// fallow-ignore-file unused-file` で fallow の到達判定から外した（tla の検査器がパスで読むため。`.fallowrc.jsonc` は変えていない）。
-- `scripts/check-models.ts`（`pnpm models`）：全規則つきで通ること、規則を 1 つずつ外した写し（`models/.out/`、git 管理外）で狙った性質の反例が出ることを確かめる。**品質ゲートには入れない**。親が設計レビューと引き渡しの前に手で回す。
+- `scripts/check-models.ts`（`pnpm models`）：全規則つきで通ること、規則を 1 つずつ外した写し（`models/.out/`、git 管理外）で狙った性質の反例が出ることを確かめる。`verify` の品質ゲートには入れない。2026-12-28 からは、借りた機械の `diff` と `cold` の前に自動で流す（`docs/verify.md`「模型の検査」）。設計を変えるときは、今までどおり親が手でも回す。
 - `tla` は `0.0.22` の Exact Pin（devDependency）。npm の `tla` には別物の `1.0.0` と dev 版が大量にあるので、`^` にしない。
 
 ### 4-2. 模型の中身
@@ -123,7 +123,7 @@ M2 本体は並列で進める（エンジン列・隔離列・CLI 接続など�
 | shadow に時間の上限がない | 活性 `isRunning`：shadow が止まり、バリアが Gate を開かないまま | 8〜10 状態 | 3.3〜3.8 秒 |
 | 終端の拒否なし | `atMostOneTerminal`：取り消し 2 回 | 3 状態 | 2.6〜3.8 秒 |
 
-`pnpm models` 全体で約 30 秒（9 回の検査）。
+`pnpm models` 全体で約 30 秒（9 回の検査）。これは `run-writers` だけだった 2026-12-20 の値。4 つになった 2026-12-28 は、4 コアの機械で全体が約 7 分（31 回の検査。本物の `decide` を読む 2 つが大半）。
 
 ### 4-4. 模型で分かったこと・分からないこと
 

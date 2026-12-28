@@ -2,9 +2,11 @@
 # Mutation testing on a throwaway machine (AGENTS.md「ミューテーションを回す場所」, #32).
 #
 #   up                              rents the machine and puts Node and pnpm on it
-#   diff <base> [verify arguments]  `verify diff --base <base>` on this worktree's HEAD
+#   diff <base> [verify arguments]  `verify diff --base <base>` on this worktree's HEAD; before it, the
+#                                   models that the change can reach (models.log: scripts/check-models.ts)
 #   cold [--fresh]                  `verify cold` in four shares side by side; it runs again only what the
-#                                   changes since the last one can reach, or with --fresh everything
+#                                   changes since the last one can reach, or with --fresh everything;
+#                                   before the shares, every model
 #   nightly [base]                  `verify nightly` on HEAD, from the base or from where the last one stopped
 #   only <key>...                   after a diff: these mutants again, on HEAD as it is now
 #   weekly <directory>              all of it: up, cold, get and down again; then the undetected mutants
@@ -82,13 +84,15 @@ case "${1:-}" in
     on "set -e; export PATH=/opt/node/bin:/usr/bin:/bin FCK_SEATBELT_STAND_IN=1; $idle; cd ~/run/1; git fetch -q ~/code.bundle HEAD; git checkout -q --detach FETCH_HEAD; git log --oneline -1
       node node_modules/@mizchi/mutator/dist/cli.js --runner vitest $(printf -- '--only %q ' "$@") --reporter agent" ;;
   status) on 'uptime; for l in ~/out/*.log; do echo "$(basename $l) $(cat ${l%.log}.done 2>/dev/null || echo running): $(grep -v "^ *$" $l | tail -1 | cut -c1-160)"; done' ;;
-  stop) on 'pkill -f "[s]hare.sh"; sleep 1; pkill -KILL -f "$HOME/[r]un/|[v]erify.ts|[v]itest|[m]utator"; sleep 1; echo "left: $(pgrep -fc "[v]erify.ts|[v]itest")"' || true ;;
+  stop) on 'pkill -f "[s]hare.sh"; sleep 1; pkill -KILL -f "$HOME/[r]un/|[v]erify.ts|[c]heck-models.ts|[v]itest|[m]utator"; sleep 1; echo "left: $(pgrep -fc "[v]erify.ts|[v]itest")"' || true ;;
   get) mkdir -p "${2:?a directory}"; on 'for d in ~/run/*/; do i=$(basename $d); for f in $d.mutator/cold*.txt $d.mutator/diff* $d.mutator/nightly*; do [ -f $f ] && cp $f ~/out/$i-$(basename $f); done; done; true'; copy "$name:out" "$2"
     for f in "$2"/out/1-nightly-*.txt; do
       [ -f "$f" ] && grep -qx 'exit 0' "$2/out/1.done" || continue
       [ "$(sed -n 's/^base //p;/^base /q' "$f")" = "$(git -C "$repo" rev-parse --verify --quiet "$nightly")" ] || { echo "$nightly not moved: this run began elsewhere"; continue; }
       git -C "$repo" update-ref "$nightly" "$(sed -n 's/^head //p;/^head /q' "$f")"; git -C "$repo" show-ref "$nightly"
     done
+    # The models have a verdict of their own: verify's does not hold it.
+    [ ! -f "$2/out/models.log" ] || grep -qx 'exit 0' "$2/out/models.done" 2>/dev/null || echo "a model check did not pass: see $2/out/models.log"
     # Every share has its verdicts, whatever they are.
     if [ "$(cat "$2"/out/[1-4].log 2>/dev/null | grep -c '^[PF].* 6\. .* | report: ')" = 4 ]; then
       missed=$(sed -n '/^## missing/,/^$/s/^  //p' "$2"/out/[1-4]-cold-*.txt | sort | uniq -c | sed -n 's/^ *4 //p')
@@ -115,6 +119,7 @@ case "${1:-}" in
     grep -hE '  (Survived|NoCoverage) ' "$out"/out/[1-4]-cold-*.txt | sort > "$out/undetected.txt"
     echo "undetected: $(wc -l < "$out/undetected.txt"); not in the last run's:"
     grep -vFf <(grep -o ' id=[^ ]* ' "$last") "$out/undetected.txt" || echo '  none'
-    cp "$out/undetected.txt" "$last" ;;
+    cp "$out/undetected.txt" "$last"
+    grep -qx 'exit 0' "$out/out/models.done" || { echo 'the models did not all pass: see models.log'; exit 1; } ;;
   *) sed -n '2,/^set /{/^#/p;}' "$0"; exit 1 ;;
 esac

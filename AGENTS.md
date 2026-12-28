@@ -148,6 +148,7 @@ export PATH="$HOME/.vite-plus/js_runtime/node/26.15.1/bin:$PATH"
 - **ミューテーションは Mac で直に回さない。例外はない。** 借りた使い捨ての機械（`scripts/rented/mutate.sh`）で回す。Mac では `mutator` に `--config-file` や `--root` で別の設定を渡さない（断りが効かなくなる）。
 - **借りる機械は 1 台、同時に回すのは 1 つ**。使う前と `down` の後に、並行している指揮のスレッドに一言送る。終わったら必ず `down` で消す。1 回 20 ドルを超えそうなら先に持ち主に聞く。Mac でも、試験は同時に 1 本。検査中の作業木は変えない。
 - **中核の `diff` は 1 回の引き渡しにつき 1 回**。生き残りを直した後は、同じ機械で `mutate.sh only <key> <key>` で確かめる。
+- 借りた機械の `diff` と `cold` は、模型（`models/`）のうち変更が届くものも流す。結果は `verify` とは別に `models.log` に出るので、そちらも `exit 0` かを確かめる（`docs/verify.md`「模型の検査」）。
 - 中核の全体（`cold`）は、週 1 回（`mutate.sh weekly <フォルダ>`）とマイルストーンの締め。
 - 機械を借りられないとき（割り当て切れ、ほかが使用中で急ぐとき）は、Mac で `node scripts/verify.ts fast`。出力は全部ファイルに残す。
 - PR と main への push では、GitHub Actions も `verify fast` を回す（`.github/workflows/check.yml`。ミューテーションはしない）。

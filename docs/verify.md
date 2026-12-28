@@ -33,6 +33,8 @@ TMPDIR=$HOME/.cache/t59 node_modules/.bin/vitest run --changed origin/main
    scripts/rented/mutate.sh down
    ```
 
+   `diff` は、始める前に模型（`models/`、tla-ts のモデル検査）のうち変更が届くものも流す。結果は `verify` とは別なので、`status` と `get` で `models.log` が `exit 0` かも確かめる。変更が届かなければ「none checked」で `exit 0` になる（下の「模型の検査」）。
+
 2. **Mac では、Mac でしか確かめられない試験だけ**（借りた機械では飛ばされるか、別の道を通るもの）。隔離に触れたら `FCK_SANDBOX_IT=mac` の適合テスト（`test/sandbox/mac.it.test.ts`）も。
 
    ```sh
@@ -92,6 +94,17 @@ B は、次の順で進める。
 5. PR に、書き換えた定義、新旧を比べた回数と結果、`verify diff` の結果を書く。
 
 B を初めて使う単位だけは、監査を 1 回受ける（手順そのものの確かめ）。
+
+## 模型の検査
+
+`models/` の模型は、`scripts/check-models.ts`（`pnpm models`）で確かめる。全規則つきで通ることと、規則を 1 つずつ外した写しで狙った性質の反例が出ることを見る。`verify` のゲートには入っていないが、借りた機械の `diff` と `cold` の前に自動で流れる（`scripts/rented/share.sh`）。
+
+- **`diff`**：base 以降の変更が届く模型だけ（`check-models.ts --changed <base>`）。届くのは、模型のファイル自身か、模型が import をたどって読む実装が変わったとき。手書きの模型（`run-writers`・`m3-gate-ship`）は実装を読まないので、`models/` が変わったときだけ流れる。本物の `decide` を読む模型（`m4-parallel`・`m4-quota`）は、`decide` が読む実装のどれが変わっても流れる。検査器の側（`check-models.ts`・`models-plan.ts`・`pnpm-lock.yaml`・`.node-version`）が変わったら全部。
+- **`cold`**（週 1 回の `weekly` も）：全部。`weekly` は、模型が通らなければ最後に失敗で終わる。
+- **結果**：`models.log` と `models.done`。`mutate.sh status` が `verify` の結果と並べて見せ、`get` は通っていなければ一言出す。
+- **手で回す**：`node scripts/check-models.ts [模型の名前の一部...]`。何が流れるかだけを見るなら `--list` を付ける（`--list --changed origin/main`）。設計を変えるときは、今までどおり手でも回す。
+- **時間切れ**：1 回の検査は 300 秒で打ち切る（`CHECK_MODELS_SECONDS`）。打ち切られた検査は「undecided」と表示し、違反とは分けるが、不合格にする。名前に当たる模型が無いときも不合格にする。
+- GitHub Actions（`verify fast`）は模型を流さない。
 
 ## ミューテーションは借りた機械だけ
 
