@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import { liveLayer } from "../../src/cli/live-ship.ts";
+import { liveLayer } from "../../src/run/live-ship.ts";
 import { BrokerHost } from "../../src/engine/services.ts";
 import { append } from "../../src/store/events.ts";
 import { openExecution } from "../../src/store/executions.ts";

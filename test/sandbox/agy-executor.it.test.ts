@@ -29,7 +29,7 @@ import { dirname, join } from "node:path";
 import { Effect, Layer } from "effect";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { AiExecutor, BrokerHost } from "../../src/engine/services.ts";
-import { homeLockFile } from "../../src/cli/live.ts";
+import { homeLockFile } from "../../src/run/live.ts";
 import { FINDINGS_V1, FINDINGS_V2 } from "../../src/ir/findings.ts";
 import { compilePortSchema } from "../../src/ir/port-schema.ts";
 import { VERDICTS_V1 } from "../../src/ir/verify.ts";

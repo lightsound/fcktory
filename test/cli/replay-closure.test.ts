@@ -27,7 +27,7 @@ const loadedBy = (entry: string): ReadonlySet<string> => {
 describe("what fcktory replay is made of", () => {
   it("loads the live parts, and nothing of src/ship", () => {
     const loaded = [...loadedBy("src/cli/replay.ts")];
-    expect(loaded).toContain("src/cli/live.ts");
+    expect(loaded).toContain("src/run/live.ts");
     expect(loaded).toContain("src/engine/drive.ts");
     expect(loaded.filter((file) => file.startsWith("src/ship/"))).toEqual([]);
   });

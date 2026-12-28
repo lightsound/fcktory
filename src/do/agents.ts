@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { rootCertificates } from "node:tls";
 import { Context, Effect, Option, Schema } from "effect";
-import { canonical, defaultHome, homeLockFile } from "../cli/live.ts";
+import { canonical, defaultHome, homeLockFile } from "../run/live.ts";
 import { messageOf } from "../spec/spec-parts.ts";
 import { AGY_HOME, agyEnv, isAgyVersion } from "../sandbox/agy/policy.ts";
 import { whyStopped } from "../sandbox/agy/stop-mark.ts";

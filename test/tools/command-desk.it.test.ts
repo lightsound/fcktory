@@ -13,7 +13,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Effect, Fiber, Layer, type Scope, Stream } from "effect";
-import { macNodeMounts, runnerOptions } from "../../src/cli/runner-options.ts";
+import { macNodeMounts, runnerOptions } from "../../src/run/runner-options.ts";
 import { linuxBwrapDriver } from "../../src/sandbox/linux/driver.ts";
 import { asWorker } from "../../src/sandbox/linux/systemd-args.ts";
 import { macSeatbeltDriver } from "../../src/sandbox/mac/driver.ts";

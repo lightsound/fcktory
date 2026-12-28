@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { Effect, Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { renderWorkflowMermaid, renderWorkflowSteps } from "../../src/cli/do-flow.ts";
-import { validateRunSpec } from "../../src/cli/run-spec.ts";
+import { validateRunSpec } from "../../src/run/run-spec.ts";
 import { installProblem } from "../../src/do/dependencies.ts";
 import { commandNameProblem, FixProber, readReportTail } from "../../src/do/find-tests.ts";
 import {

@@ -83,7 +83,7 @@ import { agentsCommand } from "./do-agents.ts";
 import { checksCommand } from "./do-checks.ts";
 import { cloudCommand, cloudSideCommand } from "./do-cloud.ts";
 import { flowCommand } from "./do-flow.ts";
-import { RunSuspended } from "./quota.ts";
+import { RunSuspended } from "../run/quota.ts";
 import { refuse } from "../spec/spec-parts.ts";
 
 /*

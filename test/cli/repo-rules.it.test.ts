@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Layer } from "effect";
 import { afterAll, describe, expect, it } from "vitest";
-import { rulesText } from "../../src/cli/repo-rules.ts";
+import { rulesText } from "../../src/run/repo-rules.ts";
 import { map, on, par, seq, step } from "../../src/ir/dsl.ts";
 import type { StepDef } from "../../src/ir/types.ts";
 import type { DurableEvent } from "../../src/schema/types.ts";

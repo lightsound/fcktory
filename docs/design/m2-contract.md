@@ -349,7 +349,7 @@ M2 本体は並列で進める（エンジン列・隔離列・CLI 接続など�
 
 ## 18. `fcktory run` の CLI と SSE 配信、M2 のクラッシュ再開の配線（2026-12-21）
 
-M2 の部品を 1 本につなぐ入口。`src/cli/run.ts`（コマンドとフラグ）・`src/cli/run-spec.ts`（入力の検証）・`src/cli/live.ts`（本番の組み立て）。殻なので安全の中核には入れず、Mac と Lima の結合テスト（`test/cli/run.it.test.ts`、偽の claude）で確かめる。以下は先行レビューと M2 最終監査 1 往復目（台帳 §30）の後の形。
+M2 の部品を 1 本につなぐ入口。`src/cli/run.ts`（コマンドとフラグ）・`src/run/run-spec.ts`（入力の検証）・`src/run/live.ts`（本番の組み立て）。殻なので安全の中核には入れず、Mac と Lima の結合テスト（`test/cli/run.it.test.ts`、偽の claude）で確かめる。以下は先行レビューと M2 最終監査 1 往復目（台帳 §30）の後の形。
 
 - **使い方**：`fcktory run --spec <file> [--run-id <id>]` で新しい Run を始め、`fcktory run --resume <runId> [--spec <file>]` で同じ状態から引き継ぐ。共通のフラグ：
   - `--state-dir`（既定 `.fcktory`）と、個別の上書き `--db`・`--work-dir`・`--home-dir`・`--broker-dir`

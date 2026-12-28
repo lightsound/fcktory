@@ -7,7 +7,7 @@ import {
   rulesOf,
   rulesText,
   withRules,
-} from "../../src/cli/repo-rules.ts";
+} from "../../src/run/repo-rules.ts";
 
 const file = (text: string | Buffer): TreeEntry => {
   const content = Buffer.from(text as string);

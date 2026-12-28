@@ -479,7 +479,7 @@ SSE は `run.held` と `node.started` をそのまま流す（HTTP の口は変�
 |---|---|---|
 | **3a-1 記録と束縛** | `src/schema/{types,event}.ts`、**`reducer/{types,reduce-run}.ts`**、**`store/events.ts`**（受理条件）、**`store/executions.ts`**（`readExecBinding`）、`src/ir/cast.ts`（新規。中核に加える） | 250 行 |
 | **3a-1 の追補** | `src/schema/{types,event}.ts`（`node.failed.quota` の `model`・`why`・`missed`、`gate.opened.missing`、`run.created.quota.onMissing`）、**`reducer`**（`GateView` へ写す） | 40 行 |
-| **3a-1b 分離の設定**（3a-2 の前） | `ir/types.ts`・`ir/doctor.ts`・`cli/run-spec.ts`（`policy.reviewIndependence`）、`schema/{types,event}.ts` と **`reducer`**（`gate.opened.sharedVendors`）、`engine/drive.ts` の `openGate`、`gate/desk.ts`・`surface/types.ts`・`cli/gate.ts`（表示）、§4 の文書 | 150 行 |
+| **3a-1b 分離の設定**（3a-2 の前） | `ir/types.ts`・`ir/doctor.ts`・`run/run-spec.ts`（`policy.reviewIndependence`）、`schema/{types,event}.ts` と **`reducer`**（`gate.opened.sharedVendors`）、`engine/drive.ts` の `openGate`、`gate/desk.ts`・`surface/types.ts`・`cli/gate.ts`（表示）、§4 の文書 | 150 行 |
 | **3a-2 判断** | **`quota/policy.ts`**（理由と回復時刻を返す）、**`quota/choose.ts`**（新規、§2 の純関数）、`engine/trail.ts`（実行ごとの `index`、切れた記録）、**`engine/decide.ts`**（枠切れの後は次の試行を候補に出す、欠けてよい枝の印）、`engine/join.ts`（`missed` を外す）、引き継ぎ先の除外 | 400 行 |
 | **3a-3 駆動** | **`quota/ledger.ts`**（`standingOf` を出す口）、`engine/drive.ts`（選んだ候補で取り込む、待たせ始めた時刻、待ち・中断、再開時の理由、分離の再確認、`detail`、欠けの記録、`openGate`・`inputOf`）、`engine/services.ts`（`AiInput.missing`）、**`engine/{start,plan}.ts`** | 500 行 |
 | **3a-5 欠けの表示**（増える 1 単位。**3a-4 より先に入れる**） | プロンプトの節、`gate/desk.ts`、`surface/types.ts`、`cli/gate.ts` | 200 行 |
