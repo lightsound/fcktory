@@ -178,10 +178,23 @@ describe("the cloud machine, when another one has all the processors", () => {
   });
 
   // Audit 1: Sol B1.
-  it.each([["SIGINT"], ["SIGTERM"]] as const)(
-    "is asked for no more after %s, and says that it may start all the same",
-    async (signal) => {
+  it.each([
+    ["SIGINT", ""],
+    ["SIGTERM", ""],
+    // bash 5.2 drops an INT that comes while it waits for a $(...) whose output has ended: seen on
+    // 2026-12-28, 6 times in 900. Here the machine's number is read by a cat that takes its time to end.
+    ["SIGINT", ", also when it comes as a command of the wait ends"],
+  ] as const)(
+    "is asked for no more after %s, and says that it may start all the same%s",
+    async (signal, gap) => {
       set("slow", "2");
+      if (gap !== "") {
+        stand(
+          "cat",
+          `/bin/cat "$@" || exit
+case "$1" in *fcktory-cloud.id) [ ! -e ${at("asked")} ] || { exec >&-; trap '' INT; /bin/sleep 0.4; } ;; esac`,
+        );
+      }
       const child = spawn("/bin/bash", [join(ROOT, "scripts/cloud/fcktory-cloud.sh"), "up"], {
         env: env(),
         detached: true,
@@ -191,6 +204,7 @@ describe("the cloud machine, when another one has all the processors", () => {
       child.stdout.on("data", (chunk) => (said += String(chunk)));
       const ended = new Promise((resolve) => child.on("close", resolve));
       await expect.poll(starts, { timeout: 10_000 }).toBe(1);
+      if (gap !== "") await new Promise((resolve) => setTimeout(resolve, 150));
       process.kill(-child.pid!, signal);
       expect(await ended).toBe(signal === "SIGINT" ? 130 : 143);
       await new Promise((resolve) => setTimeout(resolve, 2_500));
