@@ -178,6 +178,7 @@ if (args[0] === "--changed") {
       ? stop(asked.unknown.map((part) => `no model is named '${part}'`).join("\n"))
       : asked.models;
 }
-if (list) console.log(models.join("\n"));
-else for (const model of models) check(model, MODELS[model] ?? []);
+// With no model there is nothing to name: the line above has said why.
+if (list && models.length > 0) console.log(models.join("\n"));
+else if (!list) for (const model of models) check(model, MODELS[model] ?? []);
 process.exitCode = failed ? 1 : 0;
