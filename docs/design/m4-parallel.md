@@ -92,7 +92,7 @@ node.failed{cancelled}（枝ごと）, actor.finished（AI で actor が動い�
 
 ## 8. 模型
 
-`models/m4-parallel.tla.ts`（`node scripts/check-models.ts m4-parallel`）。品質ゲートではない。ほかの模型と違い、**本物の `decide` と `foldEngine` を読み込んで**動かす。手書きなのは、駆動部の手の順、ブローカー、ストアの拒否だけ。原稿は `seq(par({a, b, shadow s}, any), gate)` と、Gate なし（本編の終わりに shadow が残る）の 2 つ。クラッシュは 1 回、どの時点でも。
+`models/m4-parallel.tla.ts`（`node scripts/check-models.ts m4-parallel`）。`verify` の品質ゲートではないが、読んでいる実装が変わった単位では、借りた機械の `diff` の前に自動で流れる（`docs/verify.md`「模型の検査」）。ほかの模型と違い、**本物の `decide` と `foldEngine` を読み込んで**動かす。手書きなのは、駆動部の手の順、ブローカー、ストアの拒否だけ。原稿は `seq(par({a, b, shadow s}, any), gate)` と、Gate なし（本編の終わりに shadow が残る）の 2 つ。クラッシュは 1 回、どの時点でも。
 
 | 性質 | 外すと反例が出る規則 |
 |---|---|
