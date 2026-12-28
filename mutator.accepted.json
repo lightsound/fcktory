@@ -3,9 +3,9 @@
     "reason": "readStreamLine: the default differs only for a line holding that very text, and production always passes the list (ledger 2026-12-22-m4-2b, mutation section)",
     "where": "src/sandbox/claude/stream.ts:222:41 [] -> [\"Stryker was here!\"]"
   },
-  "1426uy8oloe": {
+  "2dri5uqr5xr": {
     "reason": "spared: a branch leaves by one stop or by ports alone, never by nothing, for the DSL refuses a branch of shadows alone (ledger 2026-12-23-m4-3a2, finish section)",
-    "where": "src/engine/decide.ts:381:49 every -> some"
+    "where": "src/engine/decide.ts:463:47 every -> some"
   },
   "169oqu9jngo": {
     "reason": "chooseAll: the head is not free here, nor back within switchAfter, else it was returned above; and the last wait asks it anyway (ledger 2026-12-23-m4-3a3b, mutation section)",
