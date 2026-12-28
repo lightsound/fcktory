@@ -1,4 +1,4 @@
-import type { RunSpecInput } from "../../cli/run-spec.ts";
+import type { RunSpecInput } from "../../run/run-spec.ts";
 import { decide, type Decision } from "../../engine/decide.ts";
 import type { Plan } from "../../engine/plan.ts";
 import { type EngineState, foldEngine, initialEngineState } from "../../engine/trail.ts";

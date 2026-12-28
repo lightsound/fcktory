@@ -14,7 +14,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Effect, Layer } from "effect";
-import { runnerOptions } from "../../src/cli/runner-options.ts";
+import { runnerOptions } from "../../src/run/runner-options.ts";
 import { ToolRunner } from "../../src/engine/services.ts";
 import { linuxBwrapDriver } from "../../src/sandbox/linux/driver.ts";
 import { macSeatbeltDriver } from "../../src/sandbox/mac/driver.ts";

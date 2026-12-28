@@ -21,9 +21,9 @@ import {
   recordShipTarget,
   verifyShipTarget,
   withShipTarget,
-} from "../../src/cli/live-ship.ts";
-import { prepareDirs } from "../../src/cli/live.ts";
-import { readRunSpec } from "../../src/cli/run-spec.ts";
+} from "../../src/run/live-ship.ts";
+import { prepareDirs } from "../../src/run/live.ts";
+import { readRunSpec } from "../../src/run/run-spec.ts";
 import { Shipper } from "../../src/engine/services.ts";
 import { startRun } from "../../src/engine/start.ts";
 import { initialEngineState } from "../../src/engine/trail.ts";

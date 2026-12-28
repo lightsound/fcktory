@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { withReview } from "../../src/cli/review.ts";
+import { withReview } from "../../src/run/review.ts";
 import {
   ai,
   implement,

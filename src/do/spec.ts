@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import type { Effect } from "effect";
 import type { CliError } from "effect/cli";
-import { validateRunSpec, type RunSpecInput } from "../cli/run-spec.ts";
+import { validateRunSpec, type RunSpecInput } from "../run/run-spec.ts";
 import { candidatesOf } from "../spec/spec-parts.ts";
 import type { Cast, Flow, RepoPolicy, RoleBinding } from "../ir/types.ts";
 import { buildDoFlow, decideTestFirst, planMarkOf, usesBrowser, usesCommands } from "./flows.ts";

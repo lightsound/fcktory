@@ -129,7 +129,7 @@ AI 1 回につき 1 つ入るので、実装 1・審査 3・確認 2 の 6 回�
 
 ## 6. 入れる場所と記録
 
-`src/cli/live-ship.ts` の `startFromSpec` で、`baseTreeOf` の後、`startRun` の前に 1 回だけ行う。
+`src/run/live-ship.ts` の `startFromSpec` で、`baseTreeOf` の後、`startRun` の前に 1 回だけ行う。
 
 1. 基準ツリーから決まりを読む。
 2. 文面を 1 つ作り、`ai` ノードが使う `executorId` を**重複なしで**集め、それぞれの `template` の後ろに 1 回だけ足す。確認役の複数のノードは同じ `verify` を使うので、ノードごとに足すと何重にもなる。
@@ -160,12 +160,12 @@ CLI への知らせは `startFromSpec` の戻り値で返し、`run.ts` が今�
 
 | ファイル | 中身 | 中核 |
 |---|---|---|
-| `src/cli/repo-rules.ts`（新規） | どれを読むかの判断、`@AGENTS.md` の行の除去、文面、上限。純関数 | 外 |
+| `src/run/repo-rules.ts`（新規） | どれを読むかの判断、`@AGENTS.md` の行の除去、文面、上限。純関数 | 外 |
 | `src/tree/store.ts` | 直下などのパスの「無い・ファイル・リンク（行き先）・その他」と大きさを返す読み取り（`entriesAt`） | **中核** |
 | `src/sandbox/claude/prompt.ts` | `fenced` を外から使えるようにするだけ | **中核** |
-| `src/cli/live-ship.ts` | §6 の 3 手順。知らせは戻り値で返す | 外 |
+| `src/run/live-ship.ts` | §6 の 3 手順。知らせは戻り値で返す | 外 |
 | `src/cli/run.ts`・`src/surface/held.ts` | 知らせの出力（`--json` と日本語）、再開のときの知らせ | 外 |
-| `src/cli/run-spec.ts`・`src/spec/spec-parts.ts` | `rules` の欄、再生での拒否 | 外 |
+| `src/run/run-spec.ts`・`src/spec/spec-parts.ts` | `rules` の欄、再生での拒否 | 外 |
 
 ツリーの読み取りを足すのは、今の `filesAt` が、無いもの・リンク・大きすぎるものをどれも「返さない」だけで区別しないため。これで済ませると、読めなかった決まりを「無い」と扱ってしまう。
 

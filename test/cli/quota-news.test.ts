@@ -1,7 +1,7 @@
 import { it } from "@effect/vitest";
 import { Effect } from "effect";
 import { describe, expect, vi } from "vitest";
-import { followQuota, quotaNews } from "../../src/cli/quota.ts";
+import { followQuota, quotaNews } from "../../src/run/quota.ts";
 import { compileGraph, loop, par, seq, shadow, step } from "../../src/ir/dsl.ts";
 import { missingAt } from "../../src/engine/missing.ts";
 import { foldEvents } from "../../src/engine/trail.ts";

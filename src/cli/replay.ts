@@ -57,9 +57,9 @@ import {
   readOnlySqlLayer,
   requireDbFile,
 } from "./capture.ts";
-import { livePartsLayer, loginProblem, noShipping } from "./live.ts";
+import { livePartsLayer, loginProblem, noShipping } from "../run/live.ts";
 import { machineFlags, prepareMachine, machineSettings, whyOf, withGitleaks } from "./machine.ts";
-import { RunSuspended } from "./quota.ts";
+import { RunSuspended } from "../run/quota.ts";
 import {
   brokenBaseline,
   castFor,

@@ -38,7 +38,7 @@ import { resolveDoHome } from "../do/home.ts";
 import { shellArg } from "../do/report.ts";
 import { DoChecksFailed, DoRunFailed, DoWaitingHuman, formatResumeTime } from "../do/run.ts";
 import { oneLine, shownJson } from "../surface/name.ts";
-import { RunSuspended } from "./quota.ts";
+import { RunSuspended } from "../run/quota.ts";
 import { messageOf, refuse } from "../spec/spec-parts.ts";
 
 /*

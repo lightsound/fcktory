@@ -17,9 +17,9 @@ import {
 import { dirname, isAbsolute, join } from "node:path";
 import { Effect, Schema } from "effect";
 import type { CliError } from "effect/cli";
-import { QuotaSpec } from "../cli/quota.ts";
-import { RulesSpec } from "../cli/run-spec.ts";
-import { macNodeMounts } from "../cli/runner-options.ts";
+import { QuotaSpec } from "../run/quota.ts";
+import { RulesSpec } from "../run/run-spec.ts";
+import { macNodeMounts } from "../run/runner-options.ts";
 import {
   AfterInstall,
   Binding,

@@ -6,7 +6,7 @@ import { homedir, networkInterfaces } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Effect, Layer } from "effect";
-import { runnerOptions } from "../../src/cli/runner-options.ts";
+import { runnerOptions } from "../../src/run/runner-options.ts";
 import { linuxBwrapDriver } from "../../src/sandbox/linux/driver.ts";
 import { asWorker } from "../../src/sandbox/linux/systemd-args.ts";
 import { macSeatbeltDriver } from "../../src/sandbox/mac/driver.ts";

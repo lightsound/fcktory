@@ -364,7 +364,7 @@ AI の Box も Tool の Box も「ツリー ⇄ 作業木」が要るので、�
   5. 並べて走らせる：stdout の行 → `readStreamLine` → `observe`（無音の時計もここで進める）、stderr は末尾だけ持つ（ログには出さない）、submit の合図（Bells ＋ 1 秒の保険、`readExecState`）、`timeoutMs` と無音の上限。
   6. submit（`sealing`）を見たら：`freezesAll` なら freeze → 取り込み → 秘密の検査 → thaw → drain（6 秒 → SIGTERM → 2 秒 → SIGKILL）。そうでなければ drain → 取り込み → 検査。broker が `failed`（schema_unmet）なら Box を止める。上限なら terminate。
   7. Box が終わり、stdout を読み終えてから（result の行の費用まで observe し終えてから）`classifyOutcome`。戻り値の使用量は 0。
-- **取り込みと検査**：`snapshot(workDir, inputTreeSha)` の失敗のうち、特殊ファイル・入れ子の `.git`・上限超え（大きさ・件数・時間。3a-1 監査 N3）は `sandbox_violation`、それ以外は PartDefect。変わったファイル（上限つき、文字として読めるものだけ）を `scanSealed` に渡す。knownSecrets はトークンと能力トークン。protectedPaths はオプション（既定は空）。今の CLI（`src/cli/live.ts`）は渡さないので、封印では照合しない。方針の protectedPaths を読むのは、Gate の危険度の判定（`assessGateRisk`）。
+- **取り込みと検査**：`snapshot(workDir, inputTreeSha)` の失敗のうち、特殊ファイル・入れ子の `.git`・上限超え（大きさ・件数・時間。3a-1 監査 N3）は `sandbox_violation`、それ以外は PartDefect。変わったファイル（上限つき、文字として読めるものだけ）を `scanSealed` に渡す。knownSecrets はトークンと能力トークン。protectedPaths はオプション（既定は空）。今の CLI（`src/run/live.ts`）は渡さないので、封印では照合しない。方針の protectedPaths を読むのは、Gate の危険度の判定（`assessGateRisk`）。
 - **中断**：fiber が interrupt されると、Box の Scope の後始末（`terminate(drainMs)`、最後はドライバの回収）と HOME の削除が走る。作業木は残す（再開の seal が読む。掃除は 3a-5）。observe は逐次なので、受け取った分の使用量は記録済み。
 - **試験**：偽の claude（stream-json を出し、MCP のブリッジで submit する Node のスクリプト）で、Lima と Mac の結合テストを失敗の種類ごとに書く：submitted、no_submit、timeout、idle_stalled、secret_detected（作業木にトークンを書いてから submit）、sandbox_violation（FIFO を置いてから submit）、schema_unmet、auth_required（トークンのファイル無し）、quota_exhausted（rejected の rate_limit_event）、interrupt（Box が残らず、使用量は記録済み）。Mac でも走る組み立ての単体テストは、偽の SandboxDriver で書く。
 - **実装で決めたこと（3a-4、2026-12-20）**：

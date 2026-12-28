@@ -274,7 +274,7 @@ describe("a plan that is cancelled", { timeout: 60_000 }, () => {
         "--input-type=module",
         "-e",
         `const { Effect } = await import(${JSON.stringify(import.meta.resolve("effect"))});
-         const { claimStore, isStoreClaimed } = await import(${JSON.stringify(join(import.meta.dirname, "../../src/cli/live.ts"))});
+         const { claimStore, isStoreClaimed } = await import(${JSON.stringify(join(import.meta.dirname, "../../src/run/live.ts"))});
          const [db, other] = [process.argv[1] + "/a.db", process.argv[1] + "/b.db"];
          const look = () => [isStoreClaimed(db), isStoreClaimed(other)];
          const platform = process.platform === "darwin" ? "mac" : "linux";
@@ -308,7 +308,7 @@ describe("a plan that is cancelled", { timeout: 60_000 }, () => {
         "--input-type=module",
         "-e",
         `const { Effect } = await import(${JSON.stringify(import.meta.resolve("effect"))});
-         const { claimStore } = await import(${at("cli/live.ts")});
+         const { claimStore } = await import(${at("run/live.ts")});
          const { cancelDoPlan, resumeDoPlan } = await import(${at("do/run.ts")});
          const { refuse } = await import(${at("spec/spec-parts.ts")});
          const by = { home: process.argv[1], planId: "${PLAN}" };

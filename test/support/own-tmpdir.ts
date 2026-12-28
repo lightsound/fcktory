@@ -1,6 +1,6 @@
 /*
  * Imported first: gives this test process a TMPDIR of its own. `fcktory run` says there which
- * store it drives (claimStore, src/cli/live.ts), so two test files running at once refused
+ * store it drives (claimStore, src/run/live.ts), so two test files running at once refused
  * each other's (M4-2g), and the sweep of one took the other's boxes that no run there had a lease
  * for (#55). os.tmpdir() reads the variable each time it is called.
  */

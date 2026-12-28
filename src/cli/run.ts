@@ -28,8 +28,8 @@ import {
   serveHere,
   statusOf,
   untilLogMoves,
-} from "./live.ts";
-import { checkRecordedShip, liveLayer, startFromSpec } from "./live-ship.ts";
+} from "../run/live.ts";
+import { checkRecordedShip, liveLayer, startFromSpec } from "../run/live-ship.ts";
 import {
   DEFAULT_STATE_DIR,
   machineFlags,
@@ -39,9 +39,9 @@ import {
   whyStopped,
   withGitleaks,
 } from "./machine.ts";
-import { followQuota, keptSettings, RunSuspended } from "./quota.ts";
-import { keptReview } from "./review.ts";
-import { ownerToken, parseListen, readRunSpec, type RunSpecInput } from "./run-spec.ts";
+import { followQuota, keptSettings, RunSuspended } from "../run/quota.ts";
+import { keptReview } from "../run/review.ts";
+import { ownerToken, parseListen, readRunSpec, type RunSpecInput } from "../run/run-spec.ts";
 import {
   checkLease,
   checkReserve,

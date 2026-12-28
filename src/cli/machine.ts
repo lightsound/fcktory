@@ -9,8 +9,14 @@ import type { MachineSettings } from "../replay/show.ts";
 import { ReadyGitleaks } from "../sandbox/ai/gitleaks.ts";
 import { defaultTokenFile } from "../sandbox/claude/token.ts";
 import { isCleanAbsolute } from "../sandbox/spec.ts";
-import { CLAUDE_DEFAULTS, claimStore, defaultHome, type LiveConfig, prepareDirs } from "./live.ts";
-import { bunMount } from "./runner-options.ts";
+import {
+  CLAUDE_DEFAULTS,
+  claimStore,
+  defaultHome,
+  type LiveConfig,
+  prepareDirs,
+} from "../run/live.ts";
+import { bunMount } from "../run/runner-options.ts";
 import { candidatesOf, type MachineInput, refuse } from "../spec/spec-parts.ts";
 
 /*

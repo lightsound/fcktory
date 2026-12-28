@@ -27,7 +27,7 @@ AI に実装させ、機械の検査・別の AI の審査・人の承認を通�
 | 状態     | `src/reducer`・`src/store`                                                                                          | イベントの畳み込み（`reduceRun`）、SQLite のログ・lease・証跡の再利用                                               |
 | エンジン | `src/engine`・`src/sim`                                                                                             | `decide`（次の一手を返す純関数）と `drive`（実行して追記する）、台本での模擬                                        |
 | 部品     | `src/sandbox`・`src/tools`・`src/tree`・`src/mcp`・`src/quota`・`src/gate`・`src/ship`・`src/surface`・`src/stream` | AI の箱と 3 社のアダプタ、検査の実行、git の木、AI からの提出、利用枠、承認の危険度、出荷、人に見せる文、SSE の配信 |
-| 機能     | `src/do`・`src/replay`・`src/capture`                                                                               | 文章で頼む仕事、比較、回帰ケース                                                                                    |
+| 機能     | `src/spec`・`src/run`・`src/do`・`src/replay`・`src/capture`                                                        | spec の部品と検証、本物の Run の組み立て、文章で頼む仕事、比較、回帰ケース                                          |
 | 入口     | `src/cli`・`bin/`                                                                                                   | コマンドの定義                                                                                                      |
 
 ほかに `packages/ui/`（見る画面。画面の依存はここに閉じる）、`models/`（TLA の模型）、`scripts/`（品質ゲート、借りた機械、VM の準備）、`docs/design/`（単位ごとの設計）、`docs/review/`（監査の手引きと台帳）、`docs/research/`（調査の原本）。

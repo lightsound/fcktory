@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import type { CliError } from "effect/cli";
-import { boxToolchain, macNodeMounts } from "../../cli/runner-options.ts";
+import { boxToolchain, macNodeMounts } from "../../run/runner-options.ts";
 import { messageOf, refuse } from "../../spec/spec-parts.ts";
 import { isWithin } from "../../sandbox/spec.ts";
 import { inline, oneLine } from "../../surface/name.ts";

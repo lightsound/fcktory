@@ -1,4 +1,4 @@
-import { RULE_FILES } from "../cli/repo-rules.ts";
+import { RULE_FILES } from "../run/repo-rules.ts";
 import type { RoleBinding } from "../ir/types.ts";
 import { inline, oneLine, unhidden } from "../surface/name.ts";
 import { onCloud } from "./agents.ts";

@@ -1,6 +1,6 @@
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { runnerOptions } from "../../src/cli/runner-options.ts";
+import { runnerOptions } from "../../src/run/runner-options.ts";
 import { RunRefused } from "../../src/engine/start.ts";
 import { whyStopped } from "../../src/cli/machine.ts";
 import { machineOf } from "../../src/spec/spec-parts.ts";

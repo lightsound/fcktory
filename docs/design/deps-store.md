@@ -406,7 +406,7 @@ AI は `package.json` に書くだけ。封印の前に、工場が `bun.lock` �
 
 ## 15. 実装の記録（段 4、2026-12-26）：`fcktory run`・`fcktory do` で使える
 
-- **渡し方**：spec の `dependencies: { bun, version }`（Bun の実体と版）。検査の役と、封印前に lockfile を書く役は、同じ設定（`src/cli/runner-options.ts`）と同じ置き場 `<state>/deps` を使う。`do plan` の試し（テスト探し・コマンドの試し）も同じ設定を通る。版は Box の中で測り、spec と違えば `PartDefect`。`lockfile` との併用は断る。`fcktory run` は、spec に書いたときだけ入れる。
+- **渡し方**：spec の `dependencies: { bun, version }`（Bun の実体と版）。検査の役と、封印前に lockfile を書く役は、同じ設定（`src/run/runner-options.ts`）と同じ置き場 `<state>/deps` を使う。`do plan` の試し（テスト探し・コマンドの試し）も同じ設定を通る。版は Box の中で測り、spec と違えば `PartDefect`。`lockfile` との併用は断る。`fcktory run` は、spec に書いたときだけ入れる。
 - **働く条件**（`do plan`、`src/do/dependencies.ts`）：基準の commit のルートに、対応する `bun.lock` があるとき。
 - **Bun の版**：`packageManager` 欄 → リポ設定の `bun` → この機械の Bun（版をリポ設定に保存し、以後は固定）。実体は共通設定の `machine.bun`、無ければ `PATH` の `bun` に尋ねる。尋ねるのは Box の外なので、起動の前に場所とリンク先を見て、対象リポの中のものは動かさない（`PATH` のものは飛ばし、`machine.bun` なら断る）。渡す環境変数は、リポの中を除いた `PATH` と、`HOME`・版の切り替えの置き場・プロキシだけ。版を切り替える仕組み（vite-plus など）があれば、決まった版の実体が返る。
 - **入れられないとき**（版が違う、Bun が無い、pnpm・npm、読めない lockfile）：代わりの道具は使わない。工程のコマンドか設定済みのテストが `node_modules/` を使うなら計画を断り、理由と直し方を出す。`package.json` から見つけただけの候補なら、動かさずに理由を出して進める。
