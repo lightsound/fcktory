@@ -211,7 +211,9 @@ describe("a review's input", () => {
   it("is told to no shadow and to no review that writes (audit B2)", async () => {
     const { def } = review("r") as Extract<Flow, { readonly _tag: "step" }>;
     const writes = step({ ...def, workspace: "write_exclusive" } as StepDef);
-    for (const flow of [together({ m: review("r0"), s: shadow(review("r")) }), writes]) {
+    // Nor to one that only reads and sits in no council.
+    const elsewhere = step({ ...def, station: "lab_deep", workspace: "readonly" } as StepDef);
+    for (const flow of [together({ m: review("r0"), s: shadow(review("r")) }), writes, elsewhere]) {
       const { input } = await readBy(seq(maker("a"), seq(check("t"), flow)), ["a", "t"], "r", {
         review: REVIEW,
       });

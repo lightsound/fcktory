@@ -674,6 +674,8 @@ describe("audit B4: a quota value from outside never crashes the run", () => {
             { vendor: "openai", accountId: "a", window: 5, status: "allowed" },
             { vendor: "openai", accountId: 5, window: "w6", status: "allowed" },
             { vendor: "openai", accountId: "a", window: "w7", status: "soon" },
+            { vendor: "cognition", accountId: "a", window: "w8", status: "allowed" },
+            { vendor: "openai", accountId: "a", window: "w9", status: "allowed", resetsAt: 0 },
           ]) {
             yield* req.observe({ _tag: "quota", observation: observation as never });
           }
@@ -686,6 +688,8 @@ describe("audit B4: a quota value from outside never crashes the run", () => {
       { vendor: "openai", accountId: "a", window: "w1", status: "allowed" },
       { vendor: "openai", accountId: "a", window: "w2", status: "allowed" },
       { vendor: "openai", accountId: "a", window: "w3", status: "allowed" },
+      { vendor: "cognition", accountId: "a", window: "w8", status: "allowed" },
+      { vendor: "openai", accountId: "a", window: "w9", status: "allowed", resetsAt: 0 },
     ]);
     expect(log.at(-1)?.type).toBe("run.completed");
   });
