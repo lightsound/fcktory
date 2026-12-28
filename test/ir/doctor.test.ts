@@ -1,7 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { referenceCast, referencePipeline, referenceRepoPolicy } from "../../src/sim/reference.ts";
-import { doctor, isStrictJsonSchema } from "../../src/ir/doctor.ts";
+import { doctor } from "../../src/ir/doctor.ts";
+import { isStrictJsonSchema } from "../../src/ir/doctor/strict-schema.ts";
 import { compileGraph, loop, map, on, par, seq, shadow, step } from "../../src/ir/dsl.ts";
 import type {
   Cast,
