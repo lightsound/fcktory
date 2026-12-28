@@ -85,14 +85,13 @@
     "src/ship/commit.ts",
     "src/ship/github-api.ts",
     "src/ship/github-app.ts",
-    "src/ship/shipper.ts"
-  ],
-  "coreNext": [
+    "src/ship/shipper.ts",
     "src/engine/moves.ts",
     "src/engine/run-machine.ts",
     "src/engine/region.ts",
     "src/ir/ports.ts"
   ],
+  "coreNext": [],
   "auditOnly": [
     "src/sandbox/linux/driver.ts",
     "src/sandbox/mac/driver.ts",
