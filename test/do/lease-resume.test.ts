@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { executeLiveRun } from "../../src/cli/run.ts";
+import type { executeLiveRun } from "../../src/run/execute.ts";
 import { refuse } from "../../src/spec/spec-parts.ts";
 import { isDriven } from "../../src/do/driving.ts";
 import { saveDoCancelled } from "../../src/do/plan-store.ts";

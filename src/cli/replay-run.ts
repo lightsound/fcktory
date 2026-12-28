@@ -27,7 +27,7 @@ import { readSnapshot } from "../store/events.ts";
 import { ReadSql } from "../store/sql.ts";
 import { isRefRunId } from "../tree/git-args.ts";
 import { driveWhenFree, leaseExpiry, type LiveConfig } from "../run/live.ts";
-import { whyOf } from "./machine.ts";
+import { whyOf } from "../run/machine.ts";
 import { refuse } from "../spec/spec-parts.ts";
 
 /*
