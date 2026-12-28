@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect, Exit, Layer } from "effect";
+import { Clock, Effect, Exit, Layer } from "effect";
 import { drive } from "../../src/engine/drive.ts";
 import {
   AiExecutor,
@@ -71,17 +71,34 @@ const partsWith = (
 const runIt = (
   flow: Flow,
   parts: (store: import("effect").Context.Context<Store>) => Parameters<typeof partsWith>[1],
+  clock?: (
+    store: import("effect").Context.Context<Store>,
+    real: Clock.Clock,
+  ) => Clock.Clock["currentTimeMillis"],
 ) =>
   withStore(
     Effect.gen(function* () {
       const ir = yield* Effect.orDie(compileGraph(flow));
       yield* startFor(ir, { cast: NON_ANTHROPIC_CAST });
       const store = yield* Effect.context<Store>();
+      const real = yield* Clock.Clock;
+      const now = clock?.(store, real);
       const exit = yield* Effect.exit(
-        drive("r", "simulate").pipe(Effect.provide(partsWith(store, parts(store)))),
+        drive("r", "simulate").pipe(
+          Effect.provide(partsWith(store, parts(store))),
+          Effect.provideService(
+            Clock.Clock,
+            now === undefined
+              ? real
+              : new Proxy(real, {
+                  get: (target, key) =>
+                    key === "currentTimeMillis" ? now : Reflect.get(target, key),
+                }),
+          ),
+        ),
       );
       const log: ReadonlyArray<DurableEvent> = yield* Effect.orDie(readRunEvents("r", 0));
-      return { ok: Exit.isSuccess(exit), types: log.map((e) => e.type) };
+      return { ok: Exit.isSuccess(exit), types: log.map((e) => e.type), last: log.at(-1) };
     }),
   );
 
@@ -116,6 +133,67 @@ describe("rule (iii): a refused write is folded again, never a crash", () => {
     expect(out.ok).toBe(true);
     expect(out.types.at(-1)).toBe("run.cancelled");
     expect(out.types).not.toContain("run.failed");
+  });
+});
+
+describe("rule (iii): only a refusal is folded again", () => {
+  it("ends cancelled when the run is cancelled between an AI's claim and its execution's row", async () => {
+    let runs = 0;
+    let isCancelled = false;
+    const out = await runIt(
+      step(customAi("x", "@codex_dev")),
+      () => ({
+        ai: {
+          run: () =>
+            Effect.sync(() => {
+              runs += 1;
+              return {
+                _tag: "failed" as const,
+                failure: "timeout" as const,
+                tokens: 0,
+                costUsd: 0,
+              };
+            }),
+          seal: () => Effect.die("not called"),
+        },
+      }),
+      // The attempt's deadline is the first look at the clock once the claim is in the log.
+      (store, real) =>
+        Effect.gen(function* () {
+          if (!isCancelled) {
+            const log = yield* readRunEvents("r", 0).pipe(Effect.provide(store), Effect.orDie);
+            if (log.some((e) => e.type === "node.started")) {
+              isCancelled = true;
+              yield* cancel(store);
+            }
+          }
+          return yield* real.currentTimeMillis;
+        }),
+    );
+    expect({ ...out, runs }).toMatchObject({ ok: true, runs: 0 });
+    expect(out.types.at(-1)).toBe("run.cancelled");
+    expect(out.types).not.toContain("run.failed");
+  });
+
+  it("stops with a defect when the store cannot take what an AI observed", async () => {
+    const out = await runIt(step(customAi("x", "@codex_dev")), () => ({
+      ai: {
+        run: (req) =>
+          req.observe({ _tag: "activity", toolKind: "nothing known" as never }).pipe(
+            Effect.as({
+              _tag: "failed" as const,
+              failure: "timeout" as const,
+              tokens: 0,
+              costUsd: 0,
+            }),
+          ),
+        seal: () => Effect.die("not called"),
+      },
+    }));
+    // Dropped like a refusal, the attempt would end as the timeout the part answered with.
+    expect(out.ok).toBe(false);
+    expect(out.types).not.toContain("node.failed");
+    expect(out.last).toMatchObject({ type: "run.failed", data: { failure: "crash" } });
   });
 });
 

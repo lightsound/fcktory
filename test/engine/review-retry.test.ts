@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Result } from "effect";
 import { drive } from "../../src/engine/drive.ts";
 import {
   AiExecutor,
@@ -22,6 +22,7 @@ import type { DurableEvent, FailureKind } from "../../src/schema/types.ts";
 import { append, readRunEvents } from "../../src/store/events.ts";
 import { seal } from "../../src/store/executions.ts";
 import { aiStep } from "../support/council-world.ts";
+import { instructionsFor } from "../support/created.ts";
 import { ENV } from "../support/hand-log.ts";
 import { type Store, withStore } from "../support/harness.ts";
 import { bind } from "../support/quota-world.ts";
@@ -72,26 +73,31 @@ type ScriptedReply =
   | { readonly port: string; readonly output: unknown }
   | { readonly failed: FailureKind };
 
-const runCouncil = (
+/** The council's run to where the drive ends; `reads` are the paths asked of the tree, per read. */
+const councilRun = (
   onAi: (nodeId: string, attempt: number) => ScriptedReply,
   runId = "retry-test",
   settings: ReviewSettings = SETTINGS,
+  world: { readonly mode?: "live"; readonly hasFiles?: false } = {},
 ) =>
   withStore(
     Effect.gen(function* () {
       const flow = expandReview(seq(aiStep("impl", { role: "@dev" }), HERE, gate), settings);
       const graph = yield* compileGraph(flow);
+      const mode = world.mode ?? "simulate";
       yield* startRun({
         runId,
         graph,
         cast: CAST,
         policy: { visibility: "private" },
         review: settings,
-        mode: "simulate",
+        mode,
         env: { ...ENV, baseTreeSha: TREE },
+        ...(mode === "live" ? { instructions: instructionsFor(graph) } : {}),
       });
       const store = yield* Effect.context<Store>();
       const calls = new Map<string, number>();
+      const reads: Array<ReadonlyArray<string>> = [];
 
       const parts = Layer.mergeAll(
         Layer.succeed(AiExecutor, {
@@ -129,10 +135,15 @@ const runCouncil = (
               },
             ]).pipe(Effect.orDie, Effect.provide(store)),
         }),
-        Layer.succeed(ReviewedFiles, {
-          read: (_tree, paths) =>
-            Effect.succeed(new Map(paths.map((p) => [p, "const a = 1;\n"] as const))),
-        }),
+        world.hasFiles === false
+          ? Layer.empty
+          : Layer.succeed(ReviewedFiles, {
+              read: (_tree, paths) =>
+                Effect.sync(() => {
+                  reads.push(paths);
+                  return new Map(paths.map((p) => [p, "const a = 1;\n"] as const));
+                }),
+            }),
         Layer.succeed(Shipper, { ship: () => Effect.die("no ship") }),
         Layer.succeed(MapSource, { keys: () => Effect.die("no map") }),
         Layer.succeed(BrokerHost, {
@@ -141,7 +152,7 @@ const runCouncil = (
         Layer.succeed(Secrets, { capability: (id) => Effect.succeed(`cap-${id}`) }),
       );
 
-      const finalState = yield* drive(runId, "simulate").pipe(Effect.provide(parts));
+      const end = yield* Effect.result(drive(runId, mode).pipe(Effect.provide(parts)));
       const log: Array<DurableEvent> = [];
       for (let after = 0; ;) {
         const page = yield* Effect.orDie(readRunEvents(runId, after));
@@ -149,9 +160,15 @@ const runCouncil = (
         log.push(...page);
         after = page.at(-1)!.seq;
       }
-      return { calls, finalState, log };
+      return { calls, end, log, reads };
     }),
   );
+
+const runCouncil = (...script: Parameters<typeof councilRun>) =>
+  councilRun(...script).then(({ end, ...rest }) => ({
+    ...rest,
+    finalState: Result.getOrThrow(end),
+  }));
 
 describe("Part A: review council retry on no_submit", () => {
   it("keeps manual council() default without retry, and accepts optional retry", async () => {
@@ -271,4 +288,39 @@ describe("Part A: review council retry on no_submit", () => {
       expect(finalState.run.status).toBe("completed");
     },
   );
+});
+
+describe("the files a council's findings are read against", () => {
+  const found = (nodeId: string): ScriptedReply =>
+    nodeId === "impl"
+      ? { port: "done", output: {} }
+      : nodeId === "review_1"
+        ? { port: "rejected", output: FINDING }
+        : { port: "approved", output: CLEAN };
+  const clean = (nodeId: string): ScriptedReply =>
+    nodeId === "impl" ? { port: "done", output: {} } : { port: "approved", output: CLEAN };
+
+  it("are read in a live run that has them, of the paths the findings name alone", async () => {
+    const { end, log, reads } = await councilRun(found, "live-files", SETTINGS, { mode: "live" });
+    expect(Result.isSuccess(end)).toBe(true);
+    expect(log.map((e) => e.type)).toContain("findings.reconciled");
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads.every((paths) => paths.join() === "src/a.ts")).toBe(true);
+  });
+
+  it("are not asked for where no finding names a path", async () => {
+    const { log, reads } = await councilRun(clean, "no-paths");
+    expect(log.map((e) => e.type)).toContain("findings.reconciled");
+    expect(reads).toEqual([]);
+  });
+
+  it("are a defect to be without in a live run, and none in a simulated one", async () => {
+    const live = await councilRun(found, "live-bare", SETTINGS, { mode: "live", hasFiles: false });
+    expect(Result.isFailure(live.end) ? live.end.failure : "driven").toMatchObject({
+      _tag: "PartDefect",
+      reason: "a live run that reviews has nothing to read the tree with",
+    });
+    const simulated = await councilRun(found, "sim-bare", SETTINGS, { hasFiles: false });
+    expect(Result.isSuccess(simulated.end)).toBe(true);
+  });
 });

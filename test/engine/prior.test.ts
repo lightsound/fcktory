@@ -80,6 +80,8 @@ describe("what a review found before", () => {
       { id: idIn(1), finding: expect.objectContaining({ claim: "flaw 1" }) },
       { id: idIn(1, "a", 1), finding: expect.objectContaining({ claim: "flaw 2" }) },
     ]);
+    // All of them had room, so none is counted as left.
+    expect(askedOf(after, "c_a")).not.toHaveProperty("priorLeft");
     expect(idsOf(after, "c_b")).toEqual([idIn(1, "b")]);
   });
 

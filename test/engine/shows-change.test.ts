@@ -192,7 +192,10 @@ describe("showsChange in moves.ts", () => {
         );
         expect(res._tag).toBe("Failure");
         if (res._tag === "Failure") {
-          expect(res.failure._tag).toBe("PartDefect");
+          expect(res.failure).toMatchObject({
+            _tag: "PartDefect",
+            reason: "step 'judge' asks for the change, but GateDesk cannot look",
+          });
         }
       }),
     );
