@@ -86,9 +86,12 @@
     "src/ship/github-api.ts",
     "src/ship/github-app.ts",
     "src/ship/shipper.ts",
-    "src/engine/run-id.ts"
+    "src/engine/run-id.ts",
+    "src/engine/moves.ts",
+    "src/engine/region.ts",
+    "src/ir/ports.ts"
   ],
-  "coreNext": ["src/engine/moves.ts", "src/engine/region.ts", "src/ir/ports.ts"],
+  "coreNext": [],
   "auditOnly": [
     "src/sandbox/linux/driver.ts",
     "src/sandbox/mac/driver.ts",

@@ -154,6 +154,58 @@ describe("showsChange in moves.ts", () => {
     );
   });
 
+  it("looks with no protected path where the policy names none", async () => {
+    await withStore(
+      Effect.gen(function* () {
+        const graph = yield* makeGraph(true);
+        yield* startRun({
+          runId: "sc-bare",
+          graph,
+          cast: CAST,
+          policy: { visibility: "private" },
+          mode: "simulate",
+          env: ENV,
+        });
+        const paths: Array<ReadonlyArray<string>> = [];
+        const store = yield* Effect.context<Store>();
+        const parts = baseParts({
+          ai: {
+            run: (req) =>
+              seal(req.execId, "done", { ok: true }).pipe(
+                Effect.orDie,
+                Effect.provide(store),
+                Effect.as({
+                  _tag: "submitted" as const,
+                  treeSha: "b".repeat(40),
+                  tokens: 1,
+                  costUsd: 0,
+                }),
+              ),
+          },
+          desk: {
+            present: () => Effect.die("not called"),
+            look: (req) => {
+              paths.push(req.protectedPaths);
+              return Effect.succeed({
+                risk: {
+                  tier: "tier0" as const,
+                  reasons: [],
+                  changedPaths: [],
+                  deletedPaths: [],
+                  protectedHits: [],
+                },
+                diff: { text: "", isCut: false },
+              });
+            },
+          },
+        });
+        const state = yield* drive("sc-bare", "simulate").pipe(Effect.provide(parts));
+        expect(state.run.status).toBe("completed");
+        expect(paths).toEqual([[]]);
+      }),
+    );
+  });
+
   it("fails with PartDefect when showsChange is set but GateDesk.look is missing", async () => {
     await withStore(
       Effect.gen(function* () {
@@ -192,7 +244,10 @@ describe("showsChange in moves.ts", () => {
         );
         expect(res._tag).toBe("Failure");
         if (res._tag === "Failure") {
-          expect(res.failure._tag).toBe("PartDefect");
+          expect(res.failure).toMatchObject({
+            _tag: "PartDefect",
+            reason: "step 'judge' asks for the change, but GateDesk cannot look",
+          });
         }
       }),
     );

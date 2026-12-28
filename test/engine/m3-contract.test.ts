@@ -499,6 +499,55 @@ const reviewRun = (
     }),
   );
 
+describe("a Gate of a run whose policy protects no path", () => {
+  it("is prepared with no protected path", async () => {
+    const paths = await withStore(
+      Effect.gen(function* () {
+        const graph = yield* Effect.orDie(compileGraph(gate("g")));
+        yield* startRun({
+          runId: "r",
+          graph,
+          policy: { visibility: "private" },
+          cast: {},
+          mode: "simulate",
+          env: ENV,
+        });
+        const store = yield* Effect.context<Store>();
+        const seen: Array<ReadonlyArray<string>> = [];
+        const unused = () => Effect.die("unexpected part");
+        const parts = Layer.mergeAll(
+          Layer.succeed(AiExecutor, { run: unused, seal: unused }),
+          Layer.succeed(ToolRunner, { fingerprint: Effect.succeed(ENV), check: unused }),
+          Layer.succeed(BrokerHost, { open: unused }),
+          Layer.succeed(MapSource, { keys: unused }),
+          Layer.succeed(Secrets, { capability: unused }),
+          Layer.succeed(Shipper, { ship: unused }),
+          Layer.succeed(GateDesk, {
+            prepare: (req) =>
+              Effect.sync(() => {
+                seen.push(req.protectedPaths);
+                return {};
+              }),
+            present: ({ scope, node, gateId }) =>
+              append("r", [
+                {
+                  type: "gate.resolved",
+                  scope,
+                  nodeId: node.id,
+                  data: { gateId, port: "approve" },
+                },
+              ]).pipe(Effect.provide(store), Effect.orDie, Effect.asVoid),
+          }),
+        );
+        const state = yield* drive("r", "simulate").pipe(Effect.provide(parts));
+        expect(state.run.status).toBe("completed");
+        return seen;
+      }),
+    );
+    expect(paths).toEqual([[]]);
+  });
+});
+
 describe("M3 audit: the final decision and claim races", () => {
   for (const port of ["pushback", "amend"] as const)
     it("blocks onExhausted ship after " + port, async () => {

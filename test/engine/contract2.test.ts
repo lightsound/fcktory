@@ -429,41 +429,78 @@ const failedOut = (failure: "secret_detected" | "schema_unmet", tokens = 0) => (
   costUsd: 0,
 });
 
-/** A live run of one AI, `x`, brought to where it submitted and is not sealed yet. */
-const sealing = Effect.gen(function* () {
-  const graph = yield* Effect.orDie(compileGraph(step(customAi("x", "@codex_dev"))));
-  yield* startRun({
-    runId: "r",
-    graph,
-    cast: NON_ANTHROPIC_CAST,
-    policy: POLICY,
-    mode: "live",
-    env: ENV,
-    instructions: { "exec-x": entry(TEMPLATE) },
-  });
-  const { append } = yield* Effect.promise(() => import("../../src/store/events.ts"));
-  const { openExecution } = yield* Effect.promise(() => import("../../src/store/executions.ts"));
-  const store = yield* Effect.context<Store>();
-  const ids = { scope: [], nodeId: "x", execId: "r:x1:x", attempt: 1 };
-  yield* Effect.orDie(
-    append("r", [
-      { type: "node.queued", ...ids, data: {} },
-      { type: "node.started", ...ids, data: {} },
-    ]),
-  );
-  yield* Effect.orDie(
-    openExecution({
-      execId: "r:x1:x",
+/**
+ * A live run of one AI, `x`, brought to where it submitted and is not sealed yet; its attempt
+ * began with `started` as its record.
+ */
+const sealingOn = (
+  started: Extract<DurableEvent, { readonly type: "node.started" }>["data"] = {},
+) =>
+  Effect.gen(function* () {
+    const graph = yield* Effect.orDie(compileGraph(step(customAi("x", "@codex_dev"))));
+    yield* startRun({
       runId: "r",
-      nodeId: "x",
-      scope: [],
-      ports: { done: { type: "object" } },
-      maxSchemaFailures: 1,
-      expiresAt: 10_000,
-    }),
-  );
-  yield* sealNow(store, "r:x1:x");
-  return { append, ids };
+      graph,
+      cast: NON_ANTHROPIC_CAST,
+      policy: POLICY,
+      mode: "live",
+      env: ENV,
+      instructions: { "exec-x": entry(TEMPLATE) },
+    });
+    const { append } = yield* Effect.promise(() => import("../../src/store/events.ts"));
+    const { openExecution } = yield* Effect.promise(() => import("../../src/store/executions.ts"));
+    const store = yield* Effect.context<Store>();
+    const ids = { scope: [], nodeId: "x", execId: "r:x1:x", attempt: 1 };
+    yield* Effect.orDie(
+      append("r", [
+        { type: "node.queued", ...ids, data: {} },
+        { type: "node.started", ...ids, data: started },
+      ]),
+    );
+    yield* Effect.orDie(
+      openExecution({
+        execId: "r:x1:x",
+        runId: "r",
+        nodeId: "x",
+        scope: [],
+        ports: { done: { type: "object" } },
+        maxSchemaFailures: 1,
+        expiresAt: 10_000,
+      }),
+    );
+    yield* sealNow(store, "r:x1:x");
+    return { append, ids };
+  });
+const sealing = sealingOn();
+
+describe("an attempt the log puts on a candidate the cast does not have", () => {
+  it("is not sealed: the drive stops with a defect that names the role", async () => {
+    const end = await withStore(
+      Effect.gen(function* () {
+        yield* sealingOn({ binding: { index: 3, vendor: "openai", model: "none such" } });
+        const parts = Layer.mergeAll(
+          Layer.succeed(AiExecutor, {
+            run: () => Effect.die("not called"),
+            seal: () => Effect.die("not called"),
+          }),
+          Layer.succeed(ToolRunner, {
+            check: () => Effect.die("not called"),
+            fingerprint: Effect.succeed({ toolchainDigest: "t", depsDigest: "d" }),
+          }),
+          Layer.succeed(GateDesk, { present: () => Effect.die("not called") }),
+          Layer.succeed(Shipper, { ship: () => Effect.die("not called") }),
+          Layer.succeed(MapSource, { keys: () => Effect.die("not called") }),
+          Layer.succeed(BrokerHost, { open: () => Effect.die("not called") }),
+          Layer.succeed(Secrets, { capability: () => Effect.succeed("cap") }),
+        );
+        return yield* Effect.result(drive("r", "live").pipe(Effect.provide(parts)));
+      }),
+    );
+    expect(Result.isFailure(end) ? end.failure : "driven").toMatchObject({
+      _tag: "PartDefect",
+      reason: "the log names no candidate of '@codex_dev'",
+    });
+  });
 });
 
 describe("audit B1: the store seals and completes only the attempt that is sealing", () => {
@@ -578,6 +615,13 @@ describe("audit B3, B5: an AI's end is recorded however it ended", () => {
     }));
     const types = log.map((e) => e.type);
     expect(types).toContain("actor.finished");
+    // In one append, as any end of an AI: the actor's end, then what it used.
+    expect(types.slice(-4)).toEqual([
+      "node.failed",
+      "actor.finished",
+      "usage.reported",
+      "run.failed",
+    ]);
     expect(log.filter((e) => e.type === "usage.reported").map((e) => e.data)).toContainEqual({
       tokens: 77,
       costUsd: 0,
@@ -627,6 +671,11 @@ describe("audit B4: a quota value from outside never crashes the run", () => {
             },
             { vendor: "openai", accountId: "a", window: "w3", status: "allowed", utilization: NaN },
             { vendor: "someone", accountId: "a", window: "w4", status: "allowed" },
+            { vendor: "openai", accountId: "a", window: 5, status: "allowed" },
+            { vendor: "openai", accountId: 5, window: "w6", status: "allowed" },
+            { vendor: "openai", accountId: "a", window: "w7", status: "soon" },
+            { vendor: "cognition", accountId: "a", window: "w8", status: "allowed" },
+            { vendor: "openai", accountId: "a", window: "w9", status: "allowed", resetsAt: 0 },
           ]) {
             yield* req.observe({ _tag: "quota", observation: observation as never });
           }
@@ -639,6 +688,8 @@ describe("audit B4: a quota value from outside never crashes the run", () => {
       { vendor: "openai", accountId: "a", window: "w1", status: "allowed" },
       { vendor: "openai", accountId: "a", window: "w2", status: "allowed" },
       { vendor: "openai", accountId: "a", window: "w3", status: "allowed" },
+      { vendor: "cognition", accountId: "a", window: "w8", status: "allowed" },
+      { vendor: "openai", accountId: "a", window: "w9", status: "allowed", resetsAt: 0 },
     ]);
     expect(log.at(-1)?.type).toBe("run.completed");
   });
@@ -776,6 +827,56 @@ describe("audit N2: a missing instruction is named the same way whatever the gra
       "no instruction for executor 'exec-a'",
       "no instruction for executor 'toString'",
     ]);
+  });
+});
+
+describe("audit N2: an AI is handed the run's own instruction alone", () => {
+  it("hands none to an executor whose name every object inherits", async () => {
+    const seen: Array<unknown> = [];
+    await withStore(
+      Effect.gen(function* () {
+        const graph = yield* Effect.orDie(
+          compileGraph(step({ ...customAi("x", "@codex_dev"), executorId: "toString" } as never)),
+        );
+        // A simulated run needs no instruction, so this one records none.
+        yield* startRun({
+          runId: "r",
+          graph,
+          cast: NON_ANTHROPIC_CAST,
+          policy: POLICY,
+          mode: "simulate",
+          env: ENV,
+        });
+        const parts = Layer.mergeAll(
+          Layer.succeed(AiExecutor, {
+            run: (req) =>
+              Effect.sync(() => {
+                seen.push(req.instruction);
+                return {
+                  _tag: "failed" as const,
+                  failure: "timeout" as const,
+                  tokens: 0,
+                  costUsd: 0,
+                };
+              }),
+            seal: () => Effect.die("not called"),
+          }),
+          Layer.succeed(ToolRunner, {
+            check: () => Effect.die("not called"),
+            fingerprint: Effect.succeed({ toolchainDigest: "t", depsDigest: "d" }),
+          }),
+          Layer.succeed(GateDesk, { present: () => Effect.die("not called") }),
+          Layer.succeed(Shipper, { ship: () => Effect.die("not called") }),
+          Layer.succeed(MapSource, { keys: () => Effect.die("not called") }),
+          Layer.succeed(BrokerHost, {
+            open: () => Effect.succeed({ handler: () => Promise.resolve(new Response()) }),
+          }),
+          Layer.succeed(Secrets, { capability: () => Effect.succeed("cap") }),
+        );
+        yield* Effect.exit(drive("r", "simulate").pipe(Effect.provide(parts)));
+      }),
+    );
+    expect(seen).toEqual([undefined]);
   });
 });
 
