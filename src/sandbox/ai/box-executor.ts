@@ -9,7 +9,7 @@ import { Bells, readRunEvents } from "../../store/events.ts";
 import { type ExecState, readExecState } from "../../store/executions.ts";
 import { liveControllers } from "../../store/lease.ts";
 import { ReadSql } from "../../store/sql.ts";
-import type { CommandDesk } from "../../tools/command-desk.ts";
+import type { CommandDesk } from "../desk.ts";
 import { TreeDiff, TreeStore, type TreeError } from "../../tree/store.ts";
 import { removeTreeSync, takeAway, takenOf } from "../remove-tree.ts";
 import { type BoxExit, SandboxDriver, type SandboxError } from "../types.ts";

@@ -5,7 +5,7 @@ import {
   referencePipeline,
   referenceRepoPolicy,
   simulatePipeline,
-} from "../engine/simulate.ts";
+} from "../sim/simulate.ts";
 import { doctor } from "../ir/doctor.ts";
 import { compileGraph } from "../ir/dsl.ts";
 import type { RepoPolicy } from "../ir/types.ts";

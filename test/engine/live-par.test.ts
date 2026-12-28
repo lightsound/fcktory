@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { createHash } from "node:crypto";
 import { drive } from "../../src/engine/drive.ts";
-import { simulator } from "../../src/engine/simulate.ts";
+import { simulator } from "../../src/sim/simulate.ts";
 import { startRun } from "../../src/engine/start.ts";
 import type { EngineState } from "../../src/engine/trail.ts";
 import { compileGraph, loop, par, seq, shadow, step } from "../../src/ir/dsl.ts";

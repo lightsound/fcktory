@@ -11,7 +11,7 @@ import {
   Shipper,
   ToolRunner,
 } from "../../src/engine/services.ts";
-import { simulatePipeline } from "../../src/engine/simulate.ts";
+import { simulatePipeline } from "../../src/sim/simulate.ts";
 import { doctor } from "../../src/ir/doctor.ts";
 import { compileGraph, loop, on, seq, step } from "../../src/ir/dsl.ts";
 import type { Flow, StepDef } from "../../src/ir/types.ts";

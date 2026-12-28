@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Layer, Result } from "effect";
 import { PartDefect, Shipper } from "../engine/services.ts";
-import { gitCommand, isRefRunId, isTreeSha } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
+import { gitCommand, isTreeSha } from "../tree/git-args.ts";
 import {
   buildShipStamp,
   MAX_NOTE_BYTES,

@@ -9,12 +9,6 @@ export const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 /** A git object name: SHA-1 (40) or SHA-256 (64) in lowercase hex, nothing else. */
 export const isTreeSha = (value: string): boolean => /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(value);
 
-/** Run ids used as a single Git ref component (pins and delivery branches). */
-export const isRefRunId = (id: string): boolean =>
-  /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/.test(id) &&
-  !id.includes("..") &&
-  !/(?:\.|\.lock)$/i.test(id);
-
 interface GitPlace {
   /** fcktory's bare object store, owned by the control plane. */
   readonly gitDir: string;

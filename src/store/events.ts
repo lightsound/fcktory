@@ -12,7 +12,7 @@ import {
   type RunEvent,
   type RunSnapshot,
 } from "../engine/run-machine.ts";
-import { lineOf } from "../engine/missing.ts";
+import { lineOf } from "./line.ts";
 import {
   canonicalScope,
   initialRunState,

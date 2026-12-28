@@ -10,7 +10,7 @@ import {
   simulatePipeline,
   submitPortViaMcp,
   verifySimulationOutcome,
-} from "../../src/engine/simulate.ts";
+} from "../../src/sim/simulate.ts";
 import { doctor } from "../../src/ir/doctor.ts";
 import { compileGraph, loop, on, par, seq, shadow, step } from "../../src/ir/dsl.ts";
 import type { Flow } from "../../src/ir/types.ts";
