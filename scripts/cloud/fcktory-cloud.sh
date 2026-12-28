@@ -56,12 +56,14 @@ running() {
   look || return 1
   [ "$status" = RUNNING ] || { echo "$name: ${status:-none}; start it with up" >&2; return 1; }
 }
-# on <command> [ssh options...]: the machine was looked at before
+# on <command> [ssh options...]: the machine was looked at before. No $(...) here: bash drops an INT that
+# comes while it waits for one that has ended its output, and start waits in here.
 on() {
-  local command=$1; shift
+  local command=$1 id=''; shift
+  read -r id < "$state/$name.id" || true
   ssh -i "$key" -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o LogLevel=ERROR \
     -o ProxyCommand="gcloud compute start-iap-tunnel $name 22 --listen-on-stdin --project=$project --zone=$zone --verbosity=error" \
-    -o HostKeyAlias="$name-$(cat "$state/$name.id")" -o UserKnownHostsFile="$state/known_hosts" -o StrictHostKeyChecking=accept-new \
+    -o HostKeyAlias="$name-$id" -o UserKnownHostsFile="$state/known_hosts" -o StrictHostKeyChecking=accept-new \
     -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=4 \
     -o ControlMaster=auto -o ControlPersist=30 -o ControlPath="$state/%C" "$@" "$admin@$name" "$command"
 }
