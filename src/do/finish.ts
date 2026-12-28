@@ -1,16 +1,14 @@
-import { SqliteClient } from "@effect/sql-sqlite-node";
 import { chmodSync, existsSync, lstatSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { Clock, Effect, Layer } from "effect";
+import { Clock, Effect } from "effect";
 import type { CliError } from "effect/cli";
-import { Reactivity } from "effect/reactivity";
 import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { assessTreeRisk } from "../gate/desk.ts";
 import { createFocusDiffFile } from "../gate/diff.ts";
 import type { DurableEvent, GateRiskReport } from "../schema/types.ts";
 import { readRunEvents } from "../store/events.ts";
-import { ReadSql } from "../store/sql.ts";
+import { readOnlySqlLayer } from "../run/read-sql.ts";
 import { inline, oneLine } from "../surface/name.ts";
 import { dependencyNewsOf } from "../tools/deps/news.ts";
 import type { DependencyNews } from "../tools/deps/plan.ts";
@@ -134,16 +132,6 @@ export interface DoFinishResult {
   readonly diffPath?: string;
   readonly diffTruncated?: boolean;
 }
-
-export const readOnlySqlLayer = (filename: string) =>
-  Layer.effect(
-    ReadSql,
-    Effect.gen(function* () {
-      const read = yield* SqliteClient.make({ filename, readonly: true });
-      yield* read.unsafe("PRAGMA busy_timeout = 5000");
-      return read;
-    }),
-  ).pipe(Layer.provide(Reactivity.layer));
 
 const readAllRunEvents = (
   dbPath: string,

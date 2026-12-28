@@ -15,7 +15,7 @@ import { pathToFileURL } from "node:url";
 import { Effect, Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { diffRecipes, renderWorkflowMermaid, renderWorkflowSteps } from "../../src/cli/do-flow.ts";
-import { prepareMachine } from "../../src/cli/machine.ts";
+import { prepareMachine } from "../../src/run/machine.ts";
 import {
   ai,
   check,

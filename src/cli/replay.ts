@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readOnlySqlLayer } from "../run/read-sql.ts";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -51,14 +52,10 @@ import { ReadSql } from "../store/sql.ts";
 import { EMPTY_TREE, isRefRunId, isTreeSha } from "../tree/git-args.ts";
 import { reviewedFilesLayer } from "../tree/reviewed-files.ts";
 import { treeStoreLayer } from "../tree/store.ts";
-import {
-  checkExplicitCaseId,
-  mapCaptureError,
-  readOnlySqlLayer,
-  requireDbFile,
-} from "./capture.ts";
+import { checkExplicitCaseId, mapCaptureError, requireDbFile } from "./capture.ts";
 import { livePartsLayer, loginProblem, noShipping } from "../run/live.ts";
-import { machineFlags, prepareMachine, machineSettings, whyOf, withGitleaks } from "./machine.ts";
+import { machineSettings, prepareMachine, whyOf, withGitleaks } from "../run/machine.ts";
+import { machineFlags } from "./machine.ts";
 import { RunSuspended } from "../run/quota.ts";
 import {
   brokenBaseline,

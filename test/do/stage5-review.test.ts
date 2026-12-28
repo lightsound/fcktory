@@ -15,7 +15,7 @@ import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { renderWorkflowMermaid, renderWorkflowSteps } from "../../src/cli/do-flow.ts";
-import type { executeLiveRun } from "../../src/cli/run.ts";
+import type { executeLiveRun } from "../../src/run/execute.ts";
 import { CommandProber, probeWorkflowCommands } from "../../src/do/find-tests.ts";
 import {
   check,

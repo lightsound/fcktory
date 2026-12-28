@@ -1,10 +1,8 @@
-import { SqliteClient } from "@effect/sql-sqlite-node";
-import { Console, Effect, FileSystem, Layer, Option, Path } from "effect";
+import { Console, Effect, FileSystem, Option, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
-import { Reactivity } from "effect/reactivity";
 import { captureRunToDirectory, type CaptureError, verifyCaptureFile } from "../capture/capture.ts";
 import { oneLine, shownJson, unhidden } from "../surface/name.ts";
-import { ReadSql } from "../store/sql.ts";
+import { readOnlySqlLayer } from "../run/read-sql.ts";
 import { checkRunId, refuse } from "../spec/spec-parts.ts";
 
 const opt = (name: string, desc: string) =>
@@ -12,16 +10,6 @@ const opt = (name: string, desc: string) =>
 const bool = (name: string, desc: string, def: boolean) =>
   Flag.Boolean(name).pipe(Flag.withDescription(desc), Flag.withDefault(def));
 const jsonFlag = bool("json", "Emit machine-readable JSON output", false);
-
-export const readOnlySqlLayer = (filename: string) =>
-  Layer.effect(
-    ReadSql,
-    Effect.gen(function* () {
-      const read = yield* SqliteClient.make({ filename, readonly: true });
-      yield* read.unsafe("PRAGMA busy_timeout = 5000");
-      return read;
-    }),
-  ).pipe(Layer.provide(Reactivity.layer));
 
 export const requireDbFile = (stateDir: string, db: Option.Option<string>) =>
   Effect.gen(function* () {

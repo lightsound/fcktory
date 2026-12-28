@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { readOnlySqlLayer } from "../run/read-sql.ts";
 import { existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Console, Data, Effect, Layer, Option, Result, Runtime } from "effect";
 import type { CliError } from "effect/cli";
-import { answerOffline, loadLocalGateCard, readLog } from "../cli/gate.ts";
-import { executeLiveRun } from "../cli/run.ts";
+import { executeLiveRun } from "../run/execute.ts";
+import { answerOffline, loadLocalGateCard, readLog } from "../run/gate-local.ts";
 import { candidatesOf, ciProblem, messageOf, refuse } from "../spec/spec-parts.ts";
 import { RunRefused } from "../engine/start.ts";
 import { assessTreeRisk } from "../gate/desk.ts";
@@ -27,12 +28,7 @@ import { commentProblem, EXIT, type Port as DoAnswerPort } from "./cloud/protoco
 import { execGit, TARGET_GIT_ENV, targetGitArgs } from "./base.ts";
 import { isDriven, whileDriving } from "./driving.ts";
 import { expectedRunOf } from "./expected.ts";
-import {
-  dependencyNewsFor,
-  finishDoPlan,
-  readOnlySqlLayer,
-  type DoFinishResult,
-} from "./finish.ts";
+import { dependencyNewsFor, finishDoPlan, type DoFinishResult } from "./finish.ts";
 import { evaluateDoOutcome, withGeminiHomeBusyHint, type DoOutcomeKind } from "./outcome.ts";
 import {
   isDoCancelled,

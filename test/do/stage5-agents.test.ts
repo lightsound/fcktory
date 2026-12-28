@@ -16,8 +16,8 @@ import { DatabaseSync } from "node:sqlite";
 import { dirname, join } from "node:path";
 import { Effect, Fiber, Layer, Stream } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { prepareMachine } from "../../src/cli/machine.ts";
-import type { executeLiveRun } from "../../src/cli/run.ts";
+import { prepareMachine } from "../../src/run/machine.ts";
+import type { executeLiveRun } from "../../src/run/execute.ts";
 import { refuse } from "../../src/spec/spec-parts.ts";
 import {
   agentIssues,
