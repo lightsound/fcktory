@@ -126,7 +126,7 @@ describe("check-models, run for real", () => {
     expect(result.stdout).not.toMatch(/all rules: exit/);
     const left = spawnSync("ps", ["-A", "-o", "args"], { encoding: "utf8" }).stdout;
     // The checker's own command line, from its first word: not a shell that only names it.
-    const checker = /^\S+ \S*[/\\]dist[/\\]cli\.js \S*m3-gate-ship\S* -noTE$/;
+    const checker = /^\S+ (?:--\S+ )*\S*[/\\]dist[/\\]cli\.js \S*m3-gate-ship\S* -noTE$/;
     expect(left.split("\n").filter((line) => checker.test(line.trim()))).toEqual([]);
   }, 120_000);
 

@@ -68,9 +68,17 @@ const CLI = join(dirname(fileURLToPath(import.meta.resolve("tla/package.json")))
 
 const SECONDS = Number(process.env["CHECK_MODELS_SECONDS"] ?? 300);
 
+/*
+ * The checker refuses a program too large for Node's heap, and a model that walks the real
+ * `decide` (with effect behind it) is past what a machine with little memory gives by default
+ * (2240 MB refused m4-parallel, 2026-12-28). The same heap everywhere, so that the answer does
+ * not depend on the machine.
+ */
+const HEAP = "--max-old-space-size=4096";
+
 const tla = (file: string) => {
   const started = performance.now();
-  const run = spawnSync(process.execPath, [CLI, file, "-noTE"], {
+  const run = spawnSync(process.execPath, [HEAP, CLI, file, "-noTE"], {
     cwd: dirname(file),
     encoding: "utf8",
     timeout: SECONDS * 1000,
