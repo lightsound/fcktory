@@ -14,7 +14,7 @@ import {
   type RunEvent,
   type RunSnapshot,
   type RunStatus,
-} from "../../src/engine/run-machine.ts";
+} from "../../src/store/run-machine.ts";
 
 const eventByName: Readonly<Record<string, RunEvent>> = {
   start: RunEvents.Start(),

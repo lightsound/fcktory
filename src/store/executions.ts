@@ -1,12 +1,7 @@
 import { Clock, Data, Effect, Option } from "effect";
 import type { SqlClient } from "effect/sql";
 import { compilePortSchema } from "../ir/port-schema.ts";
-import {
-  decodeRunSnapshot,
-  InvalidRunTransition,
-  isTerminal,
-  runStatus,
-} from "../engine/run-machine.ts";
+import { decodeRunSnapshot, InvalidRunTransition, isTerminal, runStatus } from "./run-machine.ts";
 import { canonicalScope, isStaleScope, nodeKey } from "../reducer/reduce-run.ts";
 import type { RunState } from "../reducer/types.ts";
 import { bindingAt } from "../ir/cast.ts";
