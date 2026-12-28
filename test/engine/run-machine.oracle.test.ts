@@ -1,6 +1,6 @@
 import { differs, oracleProperty, pass, type Observation } from "@tanstack/oracles";
 import { Effect, Result } from "effect";
-import type { RunEvent, RunSnapshot } from "../../src/engine/run-machine.ts";
+import type { RunEvent, RunSnapshot } from "../../src/store/run-machine.ts";
 
 const ACTIONS = [
   "start",
@@ -113,7 +113,7 @@ const modelOf = (plan: ReadonlyArray<Action>) => ({
 });
 
 const drive = async (plan: ReadonlyArray<Action>) => {
-  const run = await import("../../src/engine/run-machine.ts");
+  const run = await import("../../src/store/run-machine.ts");
   const toEvent = (action: Action): RunEvent => {
     switch (action) {
       case "start":
@@ -212,5 +212,5 @@ oracleProperty({
   },
   check: (_plan, trace, expected) =>
     differs("run", "lifecycle", valueAt(trace, "run"), expected) ?? pass,
-  owns: ["src/engine/run-machine.ts"],
+  owns: ["src/store/run-machine.ts"],
 });

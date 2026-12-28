@@ -11,7 +11,7 @@ import {
   transitionRun,
   type RunEvent,
   type RunSnapshot,
-} from "../engine/run-machine.ts";
+} from "./run-machine.ts";
 import { lineOf } from "./line.ts";
 import {
   canonicalScope,

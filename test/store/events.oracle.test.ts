@@ -510,7 +510,7 @@ const model = (history: ReadonlyArray<Batch>) => {
 const drive = async (history: ReadonlyArray<Batch>) => {
   const events = await import("../../src/store/events.ts");
   const sql = await import("../../src/store/sql.ts");
-  const run = await import("../../src/engine/run-machine.ts");
+  const run = await import("../../src/store/run-machine.ts");
   return withStore(
     Effect.gen(function* () {
       const bells = yield* events.Bells;

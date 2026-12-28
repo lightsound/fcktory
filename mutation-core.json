@@ -88,12 +88,7 @@
     "src/ship/shipper.ts",
     "src/engine/run-id.ts"
   ],
-  "coreNext": [
-    "src/engine/moves.ts",
-    "src/engine/run-machine.ts",
-    "src/engine/region.ts",
-    "src/ir/ports.ts"
-  ],
+  "coreNext": ["src/engine/moves.ts", "src/engine/region.ts", "src/ir/ports.ts"],
   "auditOnly": [
     "src/sandbox/linux/driver.ts",
     "src/sandbox/mac/driver.ts",
