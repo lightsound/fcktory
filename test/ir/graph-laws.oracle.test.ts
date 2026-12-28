@@ -1694,7 +1694,7 @@ oracleProperty({
   model: (h: KeyHistory) => ({ text: schemaText(h.names), strict: null }),
   driver: async (h: KeyHistory, observe) => {
     const dsl = await import("../../src/ir/dsl.ts");
-    const { isStrictJsonSchema } = await import("../../src/ir/doctor.ts");
+    const { isStrictJsonSchema } = await import("../../src/ir/doctor/strict-schema.ts");
     const schema = JSON.parse(schemaText(h.names)) as JsonSchemaObject;
     const ir = await Effect.runPromise(
       dsl.compileGraph(

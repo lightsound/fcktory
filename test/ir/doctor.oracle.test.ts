@@ -2385,7 +2385,7 @@ oracleProperty({
   model: (c) => c.valid,
   driver: async (c, observe) => {
     try {
-      const { isStrictJsonSchema } = await import("../../src/ir/doctor.ts");
+      const { isStrictJsonSchema } = await import("../../src/ir/doctor/strict-schema.ts");
       const err = isStrictJsonSchema(c.schema);
       const expectedReason = (c as { readonly expectedReason?: string }).expectedReason;
       if (expectedReason !== undefined) {
@@ -2402,7 +2402,7 @@ oracleProperty({
   },
   check: (_c, trace, expected) =>
     differs("strict", "valid", valueAt(trace, "strict"), expected) ?? pass,
-  owns: ["src/ir/doctor.ts#isStrictJsonSchema"],
+  owns: ["src/ir/doctor/strict-schema.ts#isStrictJsonSchema"],
 });
 
 oracleProperty({
