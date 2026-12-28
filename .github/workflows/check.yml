@@ -1,0 +1,50 @@
+# The whole check (`verify fast`: gates 1–5 and 7, no mutation testing) on every pull request and on main.
+# The machine is made like the rented one (scripts/rented/mutate.sh `up`, share.sh). No secret and no AI
+# is used here, and the token can only read, so a pull request from a fork is safe to run.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Put what the tests start on the machine
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap libatomic1 unzip lsof
+          # Stands in for the Mac's sandbox-exec and isolates nothing (AGENTS.md「ミューテーションを回す場所」).
+          sudo install -m 755 scripts/rented/sandbox-exec /usr/bin/sandbox-exec
+          # The tests of the Linux box talk to the user's systemd.
+          sudo loginctl enable-linger "$USER"
+          for _ in $(seq 20); do [ -d "/run/user/$(id -u)" ] && break; sleep 1; done
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: verify fast
+        # The same small environment as on the rented machine (scripts/rented/share.sh).
+        run: |
+          mkdir -p "$HOME/t"
+          env -i HOME="$HOME" USER="$USER" LOGNAME="$USER" SHELL=/bin/bash LANG=C.UTF-8 PATH="$PATH" \
+            XDG_RUNTIME_DIR="/run/user/$(id -u)" TMPDIR="$HOME/t" FCK_SEATBELT_STAND_IN=1 \
+            node scripts/verify.ts fast
