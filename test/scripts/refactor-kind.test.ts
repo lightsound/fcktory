@@ -100,6 +100,19 @@ describe("a move", () => {
     expect(judge(changes, CORE)).toEqual({ kind: "move", why: [] });
   });
 
+  it("may put what was outside the core in a new file outside it, beside a core file's imports", () => {
+    const changes = [
+      file(
+        "src/engine/decide.ts",
+        `import { sim } from "./simulate.ts";\n${PAR}`,
+        `import { sim } from "../sim/simulate.ts";\n${PAR}`,
+      ),
+      file("src/engine/simulate.ts", "export const sim = 1;\n", undefined),
+      file("src/sim/simulate.ts", undefined, "export const sim = 1;\n"),
+    ];
+    expect(judge(changes, CORE)).toEqual({ kind: "move", why: [] });
+  });
+
   it("may take a file of the core away when all that was in it is in the core still", () => {
     const changes = [
       file("src/engine/decide.ts", PAR, undefined),
@@ -214,7 +227,7 @@ describe("neither", () => {
     ]);
   });
 
-  it("is a new file beside a change to the core that the core does not name", () => {
+  it("is a definition moved from the core into a new file that the core does not name", () => {
     const changes = [
       file(
         "src/engine/decide.ts",
@@ -223,10 +236,24 @@ describe("neither", () => {
       ),
       file("src/engine/par.ts", undefined, `export ${PAR}`),
     ];
-    expect(whyOf(changes)).toEqual([
-      "src/engine/par.ts: new beside a change to the core, and not in the core of mutation-core.json",
-      "leaves the core: const par=(a:number,b:number):number=>a-b;",
-    ]);
+    expect(whyOf(changes)).toEqual(["leaves the core: const par=(a:number,b:number):number=>a-b;"]);
+  });
+
+  it("is what is cut out of a definition of the core and put outside it, new file or not", () => {
+    const cut = `import { one } from "./one.ts";\nimport { x } from "./x.ts";\n${PAR}export const decide = () => par(x, one());\n`;
+    const one = "export const one = () => 1;\n";
+    const why = ["written anew outside the core, with one of the core: const one=()=>1;"];
+    const fresh = [
+      file("src/engine/decide.ts", DECIDE, cut),
+      file("src/engine/one.ts", undefined, one),
+    ];
+    expect(whyOf(fresh)).toEqual(why);
+    expect(kindOf(fresh, [...CORE, "src/engine/one.ts"])).toBe("split");
+    const old = [
+      file("src/engine/decide.ts", DECIDE, cut),
+      file("src/engine/one.ts", "export const two = 2;\n", `export const two = 2;\n${one}`),
+    ];
+    expect(whyOf(old)).toEqual(why);
   });
 
   it("is a definition moved from the core into a file that was there, outside it", () => {

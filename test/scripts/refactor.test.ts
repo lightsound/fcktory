@@ -95,7 +95,6 @@ describe("the kind of a branch's tidying", () => {
       kind: "neither",
       lines: [
         expect.stringMatching(/^どちらでもない/),
-        "  src/engine/par.ts: new beside a change to the core, and not in the core of mutation-core.json",
         "  leaves the core: const par=(a:number,b:number):number=>a-b;",
       ],
     });
