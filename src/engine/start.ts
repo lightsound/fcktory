@@ -8,7 +8,7 @@ import type { DurableEvent, RunReplay } from "../schema/types.ts";
 import { append, type Bells, readRunEvents, readSnapshot } from "../store/events.ts";
 import type { ReadSql, WriteSql } from "../store/sql.ts";
 import { type Plan, policyDigestOf, preparePlan } from "./plan.ts";
-import { isRefRunId } from "../tree/git-args.ts";
+import { isRefRunId } from "./run-id.ts";
 import { ToolRunner } from "./services.ts";
 
 /*

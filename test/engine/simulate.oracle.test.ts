@@ -325,7 +325,7 @@ oracleProperty({
   driver: async (plan, observe) => {
     try {
       const { referenceCast, referencePipeline, referenceRepoPolicy, simulatePipeline } =
-        await import("../../src/engine/simulate.ts");
+        await import("../../src/sim/simulate.ts");
       const spans: Array<string> = [];
       const tracer: Tracer.Tracer = {
         span: (opts) => {
@@ -691,7 +691,7 @@ oracleProperty({
   },
   check: (_plan, trace, expected) =>
     differs("sim", "simulation", valueAt(trace, "sim"), expected) ?? pass,
-  owns: ["src/engine/simulate.ts"],
+  owns: ["src/sim/simulate.ts"],
 });
 
 interface ShipCheckCase {
@@ -1017,7 +1017,7 @@ oracleProperty({
             },
   driver: async (c, observe) => {
     try {
-      const { readSseUntilTerminal } = await import("../../src/engine/simulate.ts");
+      const { readSseUntilTerminal } = await import("../../src/sim/simulate.ts");
       const openStream = (text: string, onCancel: () => Promise<void>) =>
         new ReadableStream<Uint8Array>({
           start(controller) {
@@ -1119,7 +1119,7 @@ oracleProperty({
   },
   check: (_c, trace, expected) =>
     differs("sse", "sse-read", valueAt(trace, "sse"), expected) ?? pass,
-  owns: ["src/engine/simulate.ts#readSseUntilTerminal"],
+  owns: ["src/sim/simulate.ts#readSseUntilTerminal"],
 });
 
 oracleProperty({
@@ -1164,7 +1164,7 @@ oracleProperty({
   driver: async (c, observe) => {
     try {
       const { postGateAnswer, submitPortViaMcp, verifySimulationOutcome } =
-        await import("../../src/engine/simulate.ts");
+        await import("../../src/sim/simulate.ts");
       if (c.name === "mcp-bad-init-id") {
         const res = await withStore(
           Effect.result(
@@ -1360,8 +1360,8 @@ oracleProperty({
   check: (_c, trace, expected) =>
     differs("edge", "transport-invariant", valueAt(trace, "edge"), expected) ?? pass,
   owns: [
-    "src/engine/simulate.ts#submitPortViaMcp",
-    "src/engine/simulate.ts#postGateAnswer",
-    "src/engine/simulate.ts#verifySimulationOutcome",
+    "src/sim/simulate.ts#submitPortViaMcp",
+    "src/sim/simulate.ts#postGateAnswer",
+    "src/sim/simulate.ts#verifySimulationOutcome",
   ],
 });

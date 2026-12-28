@@ -23,7 +23,8 @@ import type { DurableEvent, GateRiskTier } from "../schema/types.ts";
 import { readSnapshot } from "../store/events.ts";
 import { ReadSql } from "../store/sql.ts";
 import { TreeDiff, treeStoreLayer } from "../tree/store.ts";
-import { EMPTY_TREE, gitCommand, isRefRunId, isTreeSha } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
+import { EMPTY_TREE, gitCommand, isTreeSha } from "../tree/git-args.ts";
 import {
   CaptureCaseSchema,
   type CaptureCase,

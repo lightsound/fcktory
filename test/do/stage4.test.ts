@@ -40,7 +40,7 @@ import {
 } from "../../src/do/settings.ts";
 import { buildDoSpec, validateDoSpec } from "../../src/do/spec.ts";
 import { buildDoSummary } from "../../src/do/summary.ts";
-import { isRefRunId } from "../../src/tree/git-args.ts";
+import { isRefRunId } from "../../src/engine/run-id.ts";
 import { invokeCli } from "../support/invoke-cli.ts";
 import { asMac } from "../support/as-mac.ts";
 

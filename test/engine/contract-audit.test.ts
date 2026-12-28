@@ -10,7 +10,7 @@ import {
   Shipper,
   ToolRunner,
 } from "../../src/engine/services.ts";
-import { simulatePipeline } from "../../src/engine/simulate.ts";
+import { simulatePipeline } from "../../src/sim/simulate.ts";
 import { startRun } from "../../src/engine/start.ts";
 import { doctor } from "../../src/ir/doctor.ts";
 import { compileGraph, step } from "../../src/ir/dsl.ts";

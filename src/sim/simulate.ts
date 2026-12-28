@@ -5,26 +5,26 @@ import type { Cast, DoctorDiagnostic, Flow, GraphIR, RepoPolicy } from "../ir/ty
 import type { RunState } from "../reducer/types.ts";
 import { formatUlid } from "../schema/event.ts";
 import type { Attestation, DurableEvent } from "../schema/types.ts";
-import { readSseUntilTerminal, verifySimulationOutcome } from "../sim/observe.ts";
-import { referenceCast, referencePipeline, referenceRepoPolicy } from "../sim/reference.ts";
-import { scriptLayer } from "../sim/script.ts";
+import { readSseUntilTerminal, verifySimulationOutcome } from "./observe.ts";
+import { referenceCast, referencePipeline, referenceRepoPolicy } from "./reference.ts";
+import { scriptLayer } from "./script.ts";
 import { type Bells, readRunEvents } from "../store/events.ts";
 import { lookupProof } from "../store/proof-cache.ts";
 import type { ReadSql, WriteSql } from "../store/sql.ts";
 import { FACTORY_ROUTER_CONFIG, factoryApiLayer } from "../stream/server.ts";
-import { drive } from "./drive.ts";
-import { policyDigestOf } from "./plan.ts";
-import { reopenRun, startRun } from "./start.ts";
-import { PartDefect, ToolRunner } from "./services.ts";
-import type { EngineState } from "./trail.ts";
+import { drive } from "../engine/drive.ts";
+import { policyDigestOf } from "../engine/plan.ts";
+import { reopenRun, startRun } from "../engine/start.ts";
+import { PartDefect, ToolRunner } from "../engine/services.ts";
+import type { EngineState } from "../engine/trail.ts";
 
-export { referenceCast, referencePipeline, referenceRepoPolicy } from "../sim/reference.ts";
+export { referenceCast, referencePipeline, referenceRepoPolicy } from "./reference.ts";
 export {
   postGateAnswer,
   readSseUntilTerminal,
   submitPortViaMcp,
   verifySimulationOutcome,
-} from "../sim/observe.ts";
+} from "./observe.ts";
 
 interface SimulationReport {
   readonly runId: string;

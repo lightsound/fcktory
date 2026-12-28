@@ -1,5 +1,5 @@
 import { Effect, Option, Result } from "effect";
-import { simulatePipeline, simulator } from "../../src/engine/simulate.ts";
+import { simulatePipeline, simulator } from "../../src/sim/simulate.ts";
 import { compileGraph } from "../../src/ir/dsl.ts";
 import type { Flow, GraphIR } from "../../src/ir/types.ts";
 import type { RunState } from "../../src/reducer/types.ts";
