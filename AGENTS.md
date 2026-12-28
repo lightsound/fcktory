@@ -21,17 +21,18 @@ AI に実装させ、機械の検査・別の AI の審査・人の承認を通�
 
 下の層は上の層を import しない。
 
-- **検査で守っている所**（ゲート 5、`.fallowrc.jsonc` の `boundaries`）：「機能」と「入口」は、下の表の順にしか import できない（`cli` → `do` → `run` → `spec` → それより下。`replay` → `capture` → それより下）。それより下の層は、この 2 つの層を import できない。`src` に新しいフォルダを作ったら、`boundaries` に層を書く（書かないと検査が落ちる）。
-- **まだ守れていない所**：「型」から「部品」までのフォルダ同士は、今も互いに頼り合っている（`engine` と `store`、`tools` と `sandbox` など）。表の順は目標の向き。
+検査が守っている（ゲート 5、`.fallowrc.jsonc` の `boundaries`）。表は下の層から順に並べてある。どの層も、表で自分より上の行にあるものだけを import できる。「部品」の中のフォルダ同士と、「型」「状態」の中の 2 つのフォルダ同士には、順を決めていない。「機能」の中は `do` → `run` → `spec`、`replay` → `capture` の向き。見る画面のサーバ（`src/stream/viewer.ts`）だけは、`replay` を使ってよい。新しいフォルダを `src` に足したら、`boundaries` に層を書く。順の理由は `docs/technical-decisions.md`「層の向きを、下の層まで検査で守る」。
 
-| 層       | 場所                                                                                                                | 中身                                                                                                                |
-| -------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 型       | `src/schema`・`src/ir`                                                                                              | イベントの型、工程の DSL と GraphIR、`doctor`                                                                       |
-| 状態     | `src/reducer`・`src/store`                                                                                          | イベントの畳み込み（`reduceRun`）、SQLite のログ・lease・証跡の再利用                                               |
-| エンジン | `src/engine`・`src/sim`                                                                                             | `decide`（次の一手を返す純関数）と `drive`（実行して追記する）、台本での模擬                                        |
-| 部品     | `src/sandbox`・`src/tools`・`src/tree`・`src/mcp`・`src/quota`・`src/gate`・`src/ship`・`src/surface`・`src/stream` | AI の箱と 3 社のアダプタ、検査の実行、git の木、AI からの提出、利用枠、承認の危険度、出荷、人に見せる文、SSE の配信 |
-| 機能     | `src/spec`・`src/run`・`src/do`・`src/replay`・`src/capture`                                                        | spec の部品と検証、本物の Run の組み立て、文章で頼む仕事、比較、回帰ケース                                          |
-| 入口     | `src/cli`・`bin/`                                                                                                   | コマンドの定義                                                                                                      |
+| 層       | 場所                                                                                                   | 中身                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 型       | `src/schema`・`src/ir`                                                                                 | イベントの型、工程の DSL と GraphIR、`doctor`                                                               |
+| 状態     | `src/reducer`・`src/store`                                                                             | イベントの畳み込み（`reduceRun`）、SQLite のログ・lease・証跡の再利用、Run が受け付ける遷移                 |
+| 利用枠   | `src/quota`                                                                                            | 利用枠の方針と台帳                                                                                          |
+| エンジン | `src/engine`                                                                                           | `decide`（次の一手を返す純関数）と `drive`（実行して追記する）                                              |
+| 部品     | `src/sandbox`・`src/tools`・`src/tree`・`src/mcp`・`src/gate`・`src/ship`・`src/surface`・`src/stream` | AI の箱と 3 社のアダプタ、検査の実行、git の木、AI からの提出、承認の危険度、出荷、人に見せる文、SSE の配信 |
+| 模擬     | `src/sim`                                                                                              | 台本での模擬。エンジンと部品を組んで動かす                                                                  |
+| 機能     | `src/spec`・`src/run`・`src/do`・`src/replay`・`src/capture`                                           | spec の部品と検証、本物の Run の組み立て、文章で頼む仕事、比較、回帰ケース                                  |
+| 入口     | `src/cli`・`bin/`                                                                                      | コマンドの定義                                                                                              |
 
 ほかに `packages/ui/`（見る画面。画面の依存はここに閉じる）、`models/`（TLA の模型）、`scripts/`（品質ゲート、借りた機械、VM の準備）、`docs/design/`（単位ごとの設計）、`docs/review/`（監査の手引きと台帳）、`docs/research/`（調査の原本）。
 
