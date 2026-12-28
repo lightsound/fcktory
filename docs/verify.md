@@ -47,6 +47,52 @@ TMPDIR=$HOME/.cache/t59 node_modules/.bin/vitest run --changed origin/main
 - **借りた機械も Mac も、同時に 1 本**。借りる機械の名前は 1 つなので、使う前と `down` の後に、並行している指揮のスレッドに一言送る。Mac では、ほかに試験が動いていないかを見てから始める。検査中の作業木は変えない。
 - main への push でも GitHub Actions が `verify fast` を回す。落ちたら、次の単位より先に直す。
 
+## 動きを変えない整理（A 移動だけ・B 分割）
+
+ファイルを移す、大きな関数を分ける、といった整理は、決まった条件を満たせば監査を省ける（[`AGENTS.md`](../AGENTS.md) の「変更の種類ごとの手順」）。満たすかどうかは、commit した後に機械に聞く。
+
+```sh
+node scripts/refactor.ts            # origin/main からの分。base を変えるなら引数に書く
+```
+
+`scripts/refactor-kind.ts` が、base と `HEAD` の中身だけを見て決める。終了コードは、A・B なら 0、どちらでもなければ 1。
+
+- **比べるもの**：`src/**/*.ts` の一番外側の定義（関数・定数・型）。import、`export` の有無、コメント、空白と改行、閉じ括弧の前のカンマは無視する。文字列・テンプレート・正規表現の中は 1 文字も無視しない。どのファイルにあるかも見ない。
+- **A 移動だけ**：前後で定義の集まりが同じ。
+- **B 分割**：消えた定義と増えた定義がある（一覧が出る）。
+- **どちらでもない**になるもの：
+  - 前からある試験を消した、または import と、名前で指すファイルの道のほかを変えた（試験の追加はよい）
+  - 試験が読むファイル（`test/` の下の、`.ts` でないもの）を変えた
+  - `src/schema/**` を変えた
+  - `src`・`test`・`docs`・一番上の `*.md`・`mutation-core.json`・`mutator.accepted.json` のほかを変えた（`package.json`、`.fallowrc.jsonc`、`mutator.config.json`、`scripts/` など）
+  - `src` の TypeScript でないファイルを変えた（中身を変えずに丸ごと移すのはよい）
+  - `mutator-disable` などの印を新しく足した、`mutator.accepted.json` に新しい理由を足した
+  - `mutation-core.json` の `core` から項目を消した（そのファイル自体を消したときを除く）
+  - 中核のファイルを変えた単位で、足した新しいファイルが `core` に無い
+  - 中核にあった定義が、形を変えないまま中核の外のファイルへ移った
+- **機械が見ないもの**：書き換えた定義が純関数かどうか（B の条件。人が見る）と、定義の並び順。モジュールを読んだときに何かを実行する文（一番外側の式文）は定義として比べるが、並び順で動きが変わる書き方は A・B にしない。
+
+A は、型検査（`vp check`）と PR の CI だけでよい。中核のファイルでも同じ。移した定義に受け入れ済みの変異（`mutator.accepted.json`）があり、次のミューテーションが「古い項目」「新しい生き残り」と言ったら、理由を変えずに付け替える。
+
+B は、次の順で進める。
+
+1. 試験を変えずに分ける。関係する試験が通ることを見る。
+2. **新旧を並べて動かす**。古い実装を隣のファイル（`<名前>-orig.ts`）に写し、公開している関数を「両方を呼んで結果を比べ、違えば投げる」ものに一時的に差し替えて、関係する試験を全部流す。呼ばれた回数と、違いが 0 件だったことを控える。確かめたら、写しと差し替えを消してから commit する。
+
+   ```ts
+   export const decide = (input: Input): Output => {
+     const [was, is] = [decideOrig(input), decideNew(input)];
+     if (JSON.stringify(was) !== JSON.stringify(is)) throw new Error(`differs: ${JSON.stringify(input)}`);
+     return is;
+   };
+   ```
+
+3. `node scripts/refactor.ts` が「分割」と言うことを見る。
+4. 中核なら、借りた機械で `verify diff`。生き残りが分ける前より増えていないことを見る。中核の外なら PR の CI。
+5. PR に、書き換えた定義、新旧を比べた回数と結果、`verify diff` の結果を書く。
+
+B を初めて使う単位だけは、監査を 1 回受ける（手順そのものの確かめ）。
+
 ## ミューテーションは借りた機械だけ
 
 **ミューテーションは Mac で直に回さない。例外はない。** `diff`・`nightly`・`cold`・既定の `verify`・素の `mutator` のすべて。Mac では `verify` も `mutator` も始まる前に断る（`scripts/mutation-place.ts`）。この断りは、このリポジトリの設定（`mutator.config.json`）を読んだときに効くので、Mac では `mutator` に `--config-file` や `--root` で別の設定を渡さない。
