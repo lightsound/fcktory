@@ -331,11 +331,6 @@ const isNodeShapeValid = (key: string, node: unknown): node is NodeIR =>
           ? isShipShapeValid(node)
           : false);
 
-/**
- * Statically validates a compiled `GraphIR` against `Cast` and `RepoPolicy`
- * using `effect/Graph` for cycle, reachability, check dominance, and
- * upstream-to-downstream vendor-independence checks.
- */
 /** D3: the only ports a tool may have. */
 const TOOL_PORTS: ReadonlySet<string> = new Set(["pass", "fail", "inconclusive"]);
 
@@ -349,21 +344,36 @@ const validRetry = (retry: unknown): boolean => {
   return Number.isSafeInteger(max) && (max as number) >= 0 && isFailures(on);
 };
 
-export const doctor = (
-  ir: GraphIR,
-  cast: Cast,
-  policy: RepoPolicy,
-): ReadonlyArray<DoctorDiagnostic> => {
-  const diagnostics: Array<DoctorDiagnostic> = [];
-  const add = (diag: Omit<DoctorDiagnostic, "severity">): void => {
-    diagnostics.push({ severity: "error", ...diag });
-  };
+/** Takes one finding; `doctor` keeps them in the order they are given. */
+type Report = (diag: Omit<DoctorDiagnostic, "severity">) => void;
 
-  if (!isPlainObject(ir)) {
-    add({ code: "MALFORMED_GRAPH_IR", message: "GraphIR must be a plain object" });
-    return diagnostics;
-  }
+type HasNode = (id: unknown) => id is string;
 
+/** A loop, a par or a map, with every node it holds. */
+interface Container {
+  readonly kind: string;
+  readonly c: LoopIR | ParIR | MapIR;
+  readonly nodeIds: ReadonlyArray<string>;
+}
+
+/** How the loops, pars and maps hold one another. */
+interface Nesting {
+  readonly containers: ReadonlyArray<Container>;
+  readonly parentMembers: (ref: ContainerRef) => ReadonlyArray<string> | undefined;
+  readonly ancestorsOf: (x: Container) => ReadonlySet<string>;
+}
+
+/** The parts of a GraphIR whose shape held: the checks after the shape read these alone. */
+interface Shaped extends Nesting {
+  readonly validNodes: Readonly<Record<string, NodeIR>>;
+  readonly validEntryNodeIds: ReadonlyArray<string>;
+  readonly validEdges: ReadonlyArray<EdgeIR>;
+  readonly validLoops: Readonly<Record<string, LoopIR>>;
+  readonly validPars: Readonly<Record<string, ParIR>>;
+  readonly validMaps: Readonly<Record<string, MapIR>>;
+}
+
+const readNodes = (ir: GraphIR, add: Report): Record<string, NodeIR> => {
   const validNodes: Record<string, NodeIR> = Object.create(null);
   if (!isPlainObject(ir.nodes)) {
     add({ code: "MALFORMED_GRAPH_IR", message: "GraphIR.nodes must be an object" });
@@ -381,9 +391,10 @@ export const doctor = (
       }
     }
   }
-  const hasNode = (id: unknown): id is string =>
-    typeof id === "string" && Object.hasOwn(validNodes, id);
+  return validNodes;
+};
 
+const readEntries = (ir: GraphIR, hasNode: HasNode, add: Report): Array<string> => {
   const validEntryNodeIds: Array<string> = [];
   if (!Array.isArray(ir.entryNodeIds) || ir.entryNodeIds.length === 0) {
     add({
@@ -403,7 +414,20 @@ export const doctor = (
       }
     }
   }
+  return validEntryNodeIds;
+};
 
+/** `shapedEdges` have the fields of an edge; `validEdges` are those between two valid nodes. */
+const readEdges = (
+  ir: GraphIR,
+  hasNode: HasNode,
+  add: Report,
+): {
+  readonly validEdges: Array<EdgeIR>;
+  readonly shapedEdges: Array<EdgeIR>;
+  readonly edgeIds: Set<string>;
+  readonly duplicateEdgeIds: boolean;
+} => {
   const validEdges: Array<EdgeIR> = [];
   const shapedEdges: Array<EdgeIR> = [];
   const edgeIds = new Set<string>();
@@ -446,7 +470,10 @@ export const doctor = (
       validEdges.push(edge);
     }
   }
+  return { validEdges, shapedEdges, edgeIds, duplicateEdgeIds };
+};
 
+const checkMixedPorts = (validEdges: ReadonlyArray<EdgeIR>, add: Report): void => {
   const edgesByFromPort = new Map<string, Array<EdgeIR>>();
   for (const edge of validEdges) {
     const key = JSON.stringify([edge.fromNodeId, edge.fromPort]);
@@ -468,7 +495,15 @@ export const doctor = (
       }
     }
   }
+};
 
+const readLoops = (
+  ir: GraphIR,
+  hasNode: HasNode,
+  shapedEdges: ReadonlyArray<EdgeIR>,
+  edgeIds: ReadonlySet<string>,
+  add: Report,
+): Record<string, LoopIR> => {
   const validLoops: Record<string, LoopIR> = Object.create(null);
   if (!isPlainObject(ir.loops)) {
     add({ code: "MALFORMED_GRAPH_IR", message: "GraphIR.loops must be an object" });
@@ -526,7 +561,14 @@ export const doctor = (
       validLoops[key] = rawLoop as unknown as LoopIR;
     }
   }
+  return validLoops;
+};
 
+const checkExhaustedEdges = (
+  shapedEdges: ReadonlyArray<EdgeIR>,
+  validLoops: Readonly<Record<string, LoopIR>>,
+  add: Report,
+): void => {
   const backEdgeKeys = new Set(
     shapedEdges
       .filter((edge) => edge.isBackEdge && typeof edge.loopId === "string")
@@ -553,7 +595,9 @@ export const doctor = (
       });
     }
   }
+};
 
+const readPars = (ir: GraphIR, hasNode: HasNode, add: Report): Record<string, ParIR> => {
   const validPars: Record<string, ParIR> = Object.create(null);
   if (!isPlainObject(ir.pars)) {
     add({ code: "MALFORMED_GRAPH_IR", message: "GraphIR.pars must be an object" });
@@ -607,7 +651,10 @@ export const doctor = (
       validPars[key] = rawPar as unknown as ParIR;
     }
   }
+  return validPars;
+};
 
+const readMaps = (ir: GraphIR, hasNode: HasNode, add: Report): Record<string, MapIR> => {
   const validMaps: Record<string, MapIR> = Object.create(null);
   if (!isPlainObject(ir.maps)) {
     add({ code: "MALFORMED_GRAPH_IR", message: "GraphIR.maps must be an object" });
@@ -635,8 +682,26 @@ export const doctor = (
       validMaps[key] = rawMap as unknown as MapIR;
     }
   }
+  return validMaps;
+};
 
-  const containers = [
+// JSON keeps "0" apart from 0 and never calls toString, so any parent value is safe to key.
+const containerKey = (kind: unknown, id: unknown): string => JSON.stringify([kind, id]);
+
+/**
+ * A parent link whose kind and id are text, checked before they are serialized into a key
+ * (a deeply nested value would overflow JSON.stringify); byKey and the branch lookup judge
+ * the rest.
+ */
+const isContainerRef = (ref: unknown): ref is ContainerRef =>
+  isPlainObject(ref) && typeof ref.kind === "string" && typeof ref.id === "string";
+
+const nestingOf = (
+  validLoops: Readonly<Record<string, LoopIR>>,
+  validPars: Readonly<Record<string, ParIR>>,
+  validMaps: Readonly<Record<string, MapIR>>,
+): Nesting => {
+  const containers: ReadonlyArray<Container> = [
     ...Object.values(validLoops).map((c) => ({ kind: "loop", c, nodeIds: c.nodeIds })),
     ...Object.values(validPars).map((c) => ({
       kind: "par",
@@ -645,16 +710,7 @@ export const doctor = (
     })),
     ...Object.values(validMaps).map((c) => ({ kind: "map", c, nodeIds: c.nodeIds })),
   ];
-  // JSON keeps "0" apart from 0 and never calls toString, so any parent value is safe to key.
-  const containerKey = (kind: unknown, id: unknown): string => JSON.stringify([kind, id]);
   const byKey = new Map(containers.map((x) => [containerKey(x.kind, x.c.id), x]));
-  /**
-   * A parent link whose kind and id are text, checked before they are serialized into a key
-   * (a deeply nested value would overflow JSON.stringify); byKey and the branch lookup judge
-   * the rest.
-   */
-  const isContainerRef = (ref: unknown): ref is ContainerRef =>
-    isPlainObject(ref) && typeof ref.kind === "string" && typeof ref.id === "string";
   const parentMembers = (ref: ContainerRef): ReadonlyArray<string> | undefined => {
     const parent = byKey.get(containerKey(ref.kind, ref.id));
     if (parent === undefined) return undefined;
@@ -662,7 +718,7 @@ export const doctor = (
       ? (parent.c as ParIR).branches.find((b) => b.name === ref.branch)?.nodeIds
       : parent.nodeIds;
   };
-  const ancestorsOf = (x: (typeof containers)[number]): ReadonlySet<string> => {
+  const ancestorsOf = (x: Container): ReadonlySet<string> => {
     const seen = new Set<string>();
     let ref: unknown = x.c.parent;
     while (isContainerRef(ref) && !seen.has(containerKey(ref.kind, ref.id))) {
@@ -671,6 +727,10 @@ export const doctor = (
     }
     return seen;
   };
+  return { containers, parentMembers, ancestorsOf };
+};
+
+const checkNesting = ({ containers, parentMembers, ancestorsOf }: Nesting, add: Report): void => {
   for (const x of containers) {
     const parent = x.c.parent;
     if (parent === undefined) continue;
@@ -703,7 +763,18 @@ export const doctor = (
       }
     }
   });
+};
 
+/** The graph of the edges that go on (no back edge), and where each node is in it. */
+interface Forward {
+  readonly nodeIndices: ReadonlyMap<string, Graph.NodeIndex>;
+  readonly forwardGraph: Graph.DirectedGraph<string, EdgeIR>;
+}
+
+const forwardOf = (
+  validNodes: Readonly<Record<string, NodeIR>>,
+  validEdges: ReadonlyArray<EdgeIR>,
+): Forward => {
   const nodeIndices = new Map<string, Graph.NodeIndex>();
   const forwardGraph = Graph.directed<string, EdgeIR>((mutable) => {
     for (const nodeId of Object.keys(validNodes)) {
@@ -716,8 +787,10 @@ export const doctor = (
       Graph.addEdge(mutable, from, to, edge);
     }
   });
+  return { nodeIndices, forwardGraph };
+};
 
-  // 1. Loop budgets & illegal cycles
+const checkLoopBudgets = (validLoops: Readonly<Record<string, LoopIR>>, add: Report): void => {
   for (const loop of Object.values(validLoops)) {
     const validBudget =
       Number.isInteger(loop.maxAuto) &&
@@ -736,7 +809,10 @@ export const doctor = (
       });
     }
   }
+};
 
+/** The back edges that return to an entry of the loop they name, from inside it. */
+const bindBackEdges = ({ validEdges, validLoops }: Shaped, add: Report): Array<EdgeIR> => {
   const validBackEdges: Array<EdgeIR> = [];
   for (const edge of validEdges) {
     if (!edge.isBackEdge) continue;
@@ -759,7 +835,11 @@ export const doctor = (
       validBackEdges.push(edge);
     }
   }
+  return validBackEdges;
+};
 
+/** Reports a cycle no loop declares, and returns the nodes on or after one. */
+const checkCycles = ({ nodeIndices, forwardGraph }: Forward, add: Report): ReadonlySet<string> => {
   // Report the smallest id on any cycle so the diagnostic does not depend on edge-list order.
   const cycleNodes = Graph.stronglyConnectedComponents(forwardGraph)
     .filter(
@@ -781,8 +861,14 @@ export const doctor = (
   const held = new Set(
     Graph.values(Graph.dfs(forwardGraph, { start: cycleNodes.map((id) => nodeIndices.get(id)!) })),
   );
+  return held;
+};
 
-  // 2. Reachability, ports, and ship requiredChecks dominance
+const checkReachable = (
+  { validNodes, validEntryNodeIds, validPars }: Shaped,
+  { nodeIndices, forwardGraph }: Forward,
+  add: Report,
+): ReadonlySet<string> => {
   const reachable = new Set<string>();
   const seeds = new Set<string>(validEntryNodeIds);
   for (let pass = 0; pass <= Object.keys(validPars).length; pass += 1) {
@@ -807,7 +893,10 @@ export const doctor = (
       });
     }
   }
+  return reachable;
+};
 
+const checkEdgePorts = ({ validNodes, validEdges }: Shaped, add: Report): void => {
   for (const edge of validEdges) {
     if (
       validNodes[edge.fromNodeId]!.kind === "gate" &&
@@ -836,20 +925,9 @@ export const doctor = (
       });
     }
   }
+};
 
-  const guaranteedIn = guaranteedChecks(
-    validNodes,
-    validEdges.filter((e) => reachable.has(e.fromNodeId) && reachable.has(e.toNodeId)),
-    validEntryNodeIds,
-    Object.values(validPars),
-    () => true,
-  );
-
-  const toolCheckIds = new Set(
-    Object.values(validNodes)
-      .filter((n): n is Extract<NodeIR, { readonly kind: "tool" }> => n.kind === "tool")
-      .map((n) => n.checkId),
-  );
+const checkRetriesAndTools = ({ validNodes, validEdges }: Shaped, add: Report): void => {
   for (const id of Object.keys(validNodes).toSorted()) {
     const node = validNodes[id]!;
     if (node.kind === "ai" && !validRetry(node.retry)) {
@@ -880,13 +958,52 @@ export const doctor = (
       }
     }
   }
+};
+
+/** The nodes of every shadow branch. */
+const shadowedNodes = (validPars: Readonly<Record<string, ParIR>>): ReadonlySet<string> =>
+  new Set(
+    Object.values(validPars).flatMap((p) => p.branches.flatMap((b) => (b.shadow ? b.nodeIds : []))),
+  );
+
+/** What the checks before this one found, for the ships to be judged by. */
+interface ShipFacts {
+  readonly reachable: ReadonlySet<string>;
+  readonly held: ReadonlySet<string>;
+  readonly shadowed: ReadonlySet<string>;
+  readonly duplicateEdgeIds: boolean;
+}
+
+const checkShipChecks = (
+  {
+    validNodes,
+    validEdges,
+    validEntryNodeIds,
+    validPars,
+    validMaps,
+    containers,
+    ancestorsOf,
+  }: Shaped,
+  { reachable, held, shadowed, duplicateEdgeIds }: ShipFacts,
+  add: Report,
+): void => {
+  const guaranteedIn = guaranteedChecks(
+    validNodes,
+    validEdges.filter((e) => reachable.has(e.fromNodeId) && reachable.has(e.toNodeId)),
+    validEntryNodeIds,
+    Object.values(validPars),
+    () => true,
+  );
+
+  const toolCheckIds = new Set(
+    Object.values(validNodes)
+      .filter((n): n is Extract<NodeIR, { readonly kind: "tool" }> => n.kind === "tool")
+      .map((n) => n.checkId),
+  );
   // M4-1a-F1: a concurrent any or quorum join may end before a branch's check has passed, and
   // so may a concurrent all-join that failed, which an any, a quorum or a council around it
   // takes. Such a raced check vouches for nothing, and a ship it leads to needs the check to
   // have passed on the last main-line tree without it.
-  const shadowed = new Set(
-    Object.values(validPars).flatMap((p) => p.branches.flatMap((b) => (b.shadow ? b.nodeIds : []))),
-  );
   const raced = new Set(
     containers.flatMap((x) => {
       if (x.kind !== "par") return [];
@@ -953,15 +1070,26 @@ export const doctor = (
       }
     }
   }
+};
 
-  // D5: a join or a map leaves by exits of one kind (advancing or not) to one place, or its
-  // members' order would choose the way on.
+/** The edges out of each port that go on, keyed by node and port; an onExhausted edge is none. */
+const portEdgesOf = (validEdges: ReadonlyArray<EdgeIR>): ReadonlyMap<string, Array<EdgeIR>> => {
   const portEdges = new Map<string, Array<EdgeIR>>();
   for (const edge of validEdges) {
     if (edge.onExhausted === true) continue;
     const key = JSON.stringify([edge.fromNodeId, edge.fromPort]);
     portEdges.set(key, [...(portEdges.get(key) ?? []), edge]);
   }
+  return portEdges;
+};
+
+// D5: a join or a map leaves by exits of one kind (advancing or not) to one place, or its
+// members' order would choose the way on.
+const checkJoinExits = (
+  { validNodes, containers, ancestorsOf }: Shaped,
+  portEdges: ReadonlyMap<string, ReadonlyArray<EdgeIR>>,
+  add: Report,
+): void => {
   for (const x of containers) {
     if (x.kind === "loop") continue;
     const enclosing = ancestorsOf(x);
@@ -1017,10 +1145,16 @@ export const doctor = (
       }
     }
   }
+};
 
-  // M4-4b: an unopposed join goes on by a review and by no "no" hidden (§3-5 rule 8). So each of
-  // its main branches ends as its last review does: no map or other join in it may end on a stop
-  // or a quota before a no, or on no item at all, and nothing but a review leads on out of it.
+// M4-4b: an unopposed join goes on by a review and by no "no" hidden (§3-5 rule 8). So each of
+// its main branches ends as its last review does: no map or other join in it may end on a stop
+// or a quota before a no, or on no item at all, and nothing but a review leads on out of it.
+const checkUnopposedJoins = (
+  { validNodes, validEdges, containers, parentMembers, ancestorsOf }: Shaped,
+  portEdges: ReadonlyMap<string, ReadonlyArray<EdgeIR>>,
+  add: Report,
+): void => {
   for (const x of containers) {
     if (x.kind !== "par" || (x.c as ParIR).join !== "unopposed") continue;
     const par = x.c as ParIR;
@@ -1086,9 +1220,11 @@ export const doctor = (
       }
     }
   }
+};
 
-  // M4-4b-4: a verifier is passed over when it fails, so no other AI may be taken for one, and in
-  // a par or a map, where that would be a voice or an item that passed, there is none.
+// M4-4b-4: a verifier is passed over when it fails, so no other AI may be taken for one, and in
+// a par or a map, where that would be a voice or an item that passed, there is none.
+const checkVerifiers = ({ validNodes, containers }: Shaped, add: Report): void => {
   const joinedIn = new Set(containers.flatMap((x) => (x.kind === "loop" ? [] : x.nodeIds)));
   for (const [nodeId, node] of Object.entries(validNodes)) {
     if (!answersAsVerifier(node)) continue;
@@ -1105,8 +1241,14 @@ export const doctor = (
         nodeId,
       });
   }
+};
 
-  // D6: a shadow only observes, so it holds no Gate and no ship, at any depth, serial or not.
+// D6: a shadow only observes, so it holds no Gate and no ship, at any depth, serial or not.
+const checkShadowEffects = (
+  validNodes: Readonly<Record<string, NodeIR>>,
+  shadowed: ReadonlySet<string>,
+  add: Report,
+): void => {
   for (const nodeId of [...shadowed].toSorted()) {
     const { kind } = validNodes[nodeId]!;
     if (kind === "gate" || kind === "ship") {
@@ -1117,11 +1259,17 @@ export const doctor = (
       });
     }
   }
+};
 
-  // One approval lets one ship out, and a run that shipped does not fail at a join. So a ship
-  // stands after the joins (a serial map would ship each item, a serial par could fail once
-  // its ship is out), and once a ship went out only a Gate leads to the next. A Gate in a par
-  // or map is no such Gate: an empty map or an absorbed failure passes it by.
+// One approval lets one ship out, and a run that shipped does not fail at a join. So a ship
+// stands after the joins (a serial map would ship each item, a serial par could fail once
+// its ship is out), and once a ship went out only a Gate leads to the next. A Gate in a par
+// or map is no such Gate: an empty map or an absorbed failure passes it by.
+const checkShipOrder = (
+  { validNodes, validEdges, containers }: Shaped,
+  { held, shadowed }: ShipFacts,
+  add: Report,
+): void => {
   const joined = new Set(containers.flatMap((x) => (x.kind === "loop" ? [] : x.nodeIds)));
   const afterShip = new Set<string>();
   const walk = validEdges.filter(
@@ -1150,8 +1298,9 @@ export const doctor = (
       });
     }
   }
+};
 
-  // 3. Parallel write conflicts, shadow writes, exclusive resources, concurrent gates
+const checkParConflicts = ({ validNodes, validPars }: Shaped, add: Report): void => {
   for (const par of Object.values(validPars)) {
     const writeBranches: Array<ReadonlyArray<string>> = [];
     const resourceBranches = new Map<string, Array<{ branch: string; nodeId: string }>>();
@@ -1217,7 +1366,9 @@ export const doctor = (
       }
     }
   }
+};
 
+const checkMapConflicts = ({ validNodes, validMaps }: Shaped, add: Report): void => {
   for (const map of Object.values(validMaps)) {
     if (map.maxConcurrent === 1) continue;
     for (const nodeId of map.nodeIds) {
@@ -1245,10 +1396,13 @@ export const doctor = (
       }
     }
   }
+};
 
-  // 4 & 5. Cast, ToS guardrails, and vendor independence (including back-edges)
-  const safeCast: Record<string, RoleBinding> = isPlainObject(cast) ? cast : {};
-  const safePolicy: RepoPolicy = isPlainObject(policy) ? policy : ({} as RepoPolicy);
+const checkCast = (
+  safeCast: Readonly<Record<string, RoleBinding>>,
+  safePolicy: RepoPolicy,
+  add: Report,
+): void => {
   const subAccountsByVendor = new Map<Vendor, Set<string>>();
   const disallowed = new Set<Vendor>(
     Array.isArray(safePolicy.disallowVendors) ? safePolicy.disallowVendors : undefined,
@@ -1296,7 +1450,16 @@ export const doctor = (
       });
     }
   }
+};
 
+/** Every AI has a role in the cast, and no review shares a vendor with what it reviews. */
+const checkReviewers = (
+  { validNodes, validEdges, validLoops, validPars, validMaps }: Shaped,
+  validBackEdges: ReadonlyArray<EdgeIR>,
+  safeCast: Readonly<Record<string, RoleBinding>>,
+  safePolicy: RepoPolicy,
+  add: Report,
+): void => {
   const aiNodes = Object.values(validNodes).filter(
     (n): n is Extract<NodeIR, { readonly kind: "ai" }> => n.kind === "ai",
   );
@@ -1339,8 +1502,9 @@ export const doctor = (
       }
     }
   }
+};
 
-  // 6. Strict JSON Schema & forbidden node fields
+const checkNodeFields = (validNodes: Readonly<Record<string, NodeIR>>, add: Report): void => {
   for (const node of Object.values(validNodes)) {
     const raw = node as unknown as Record<string, unknown>;
     if (raw.secrets !== undefined) {
@@ -1409,6 +1573,85 @@ export const doctor = (
       }
     }
   }
+};
+
+/**
+ * Statically validates a compiled `GraphIR` against `Cast` and `RepoPolicy`
+ * using `effect/Graph` for cycle, reachability, check dominance, and
+ * upstream-to-downstream vendor-independence checks.
+ */
+export const doctor = (
+  ir: GraphIR,
+  cast: Cast,
+  policy: RepoPolicy,
+): ReadonlyArray<DoctorDiagnostic> => {
+  const diagnostics: Array<DoctorDiagnostic> = [];
+  const add = (diag: Omit<DoctorDiagnostic, "severity">): void => {
+    diagnostics.push({ severity: "error", ...diag });
+  };
+
+  if (!isPlainObject(ir)) {
+    add({ code: "MALFORMED_GRAPH_IR", message: "GraphIR must be a plain object" });
+    return diagnostics;
+  }
+
+  const validNodes = readNodes(ir, add);
+  const hasNode: HasNode = (id): id is string =>
+    typeof id === "string" && Object.hasOwn(validNodes, id);
+  const validEntryNodeIds = readEntries(ir, hasNode, add);
+  const { validEdges, shapedEdges, edgeIds, duplicateEdgeIds } = readEdges(ir, hasNode, add);
+  checkMixedPorts(validEdges, add);
+  const validLoops = readLoops(ir, hasNode, shapedEdges, edgeIds, add);
+  checkExhaustedEdges(shapedEdges, validLoops, add);
+  const validPars = readPars(ir, hasNode, add);
+  const validMaps = readMaps(ir, hasNode, add);
+  const shaped: Shaped = {
+    validNodes,
+    validEntryNodeIds,
+    validEdges,
+    validLoops,
+    validPars,
+    validMaps,
+    ...nestingOf(validLoops, validPars, validMaps),
+  };
+  checkNesting(shaped, add);
+  const forward = forwardOf(validNodes, validEdges);
+
+  // 1. Loop budgets & illegal cycles
+  checkLoopBudgets(validLoops, add);
+  const validBackEdges = bindBackEdges(shaped, add);
+  const held = checkCycles(forward, add);
+
+  // 2. Reachability, ports, and ship requiredChecks dominance
+  const reachable = checkReachable(shaped, forward, add);
+  checkEdgePorts(shaped, add);
+  checkRetriesAndTools(shaped, add);
+  const ships: ShipFacts = {
+    reachable,
+    held,
+    shadowed: shadowedNodes(validPars),
+    duplicateEdgeIds,
+  };
+  checkShipChecks(shaped, ships, add);
+  const portEdges = portEdgesOf(validEdges);
+  checkJoinExits(shaped, portEdges, add);
+  checkUnopposedJoins(shaped, portEdges, add);
+  checkVerifiers(shaped, add);
+  checkShadowEffects(validNodes, ships.shadowed, add);
+  checkShipOrder(shaped, ships, add);
+
+  // 3. Parallel write conflicts, shadow writes, exclusive resources, concurrent gates
+  checkParConflicts(shaped, add);
+  checkMapConflicts(shaped, add);
+
+  // 4 & 5. Cast, ToS guardrails, and vendor independence (including back-edges)
+  const safeCast: Record<string, RoleBinding> = isPlainObject(cast) ? cast : {};
+  const safePolicy: RepoPolicy = isPlainObject(policy) ? policy : ({} as RepoPolicy);
+  checkCast(safeCast, safePolicy, add);
+  checkReviewers(shaped, validBackEdges, safeCast, safePolicy, add);
+
+  // 6. Strict JSON Schema & forbidden node fields
+  checkNodeFields(validNodes, add);
 
   return diagnostics;
 };
