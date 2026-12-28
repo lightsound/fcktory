@@ -8,7 +8,7 @@ import { submitBrokerLayer } from "../../mcp/submit.ts";
 import type { Bells } from "../../store/events.ts";
 import { readExecBinding } from "../../store/executions.ts";
 import type { ReadSql, WriteSql } from "../../store/sql.ts";
-import type { CommandDesk } from "../../tools/command-desk.ts";
+import type { CommandDesk } from "../desk.ts";
 import { type AiAdapter, loginOf, selectAdapter } from "../ai/adapter.ts";
 import { serveOnSocket } from "../serve-socket.ts";
 import { execKey } from "./args.ts";

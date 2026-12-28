@@ -21,7 +21,7 @@ import { messageOf, refuse } from "../spec/spec-parts.ts";
 import { canonicalJson } from "../ir/dsl.ts";
 import { isCleanAbsolute } from "../sandbox/spec.ts";
 import { inline, unhidden } from "../surface/name.ts";
-import { isRefRunId } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
 import { writeDurably } from "./cloud/durable.ts";
 import type { Recipe, RecipeKind } from "./kit.ts";
 import { decodeRecipe, isBuiltInRecipe, recipeDigest } from "./recipe.ts";

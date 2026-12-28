@@ -16,7 +16,8 @@ import { inShadow } from "./attest.ts";
 import { bindingOf } from "./cut.ts";
 import { type Decision, decide } from "./decide.ts";
 import { dependentOn } from "./independent.ts";
-import { beforeJoin, leftBehind, lineOf, missedOf } from "./missing.ts";
+import { lineOf } from "../store/line.ts";
+import { beforeJoin, leftBehind, missedOf } from "./missing.ts";
 import {
   type Store,
   type Parts,

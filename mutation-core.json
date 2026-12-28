@@ -85,7 +85,8 @@
     "src/ship/commit.ts",
     "src/ship/github-api.ts",
     "src/ship/github-app.ts",
-    "src/ship/shipper.ts"
+    "src/ship/shipper.ts",
+    "src/engine/run-id.ts"
   ],
   "coreNext": [
     "src/engine/moves.ts",
@@ -103,7 +104,6 @@
     "src/engine/drive.ts",
     "src/engine/services.ts",
     "src/engine/shared-vendors.ts",
-    "src/engine/simulate.ts",
     "src/gate/desk.ts",
     "src/gate/diff.ts",
     "src/ir/council.ts",
@@ -144,6 +144,7 @@
     "src/tools/deps/lock-writer.ts",
     "src/tools/deps/news.ts",
     "src/tools/fixer.ts",
-    "src/tools/snapshot-runner.ts"
+    "src/tools/snapshot-runner.ts",
+    "src/sandbox/desk.ts"
   ]
 }

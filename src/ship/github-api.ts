@@ -1,5 +1,6 @@
 import { Data, Effect, Result } from "effect";
-import { isRefRunId, isTreeSha } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
+import { isTreeSha } from "../tree/git-args.ts";
 import {
   fetchBoundedText,
   GitHubAppError,

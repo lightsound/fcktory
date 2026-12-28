@@ -3,14 +3,8 @@ import { randomBytes } from "node:crypto";
 import { chmodSync, lstatSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Context, Data, Effect, Layer, Result } from "effect";
-import {
-  EMPTY_TREE,
-  gitCommand,
-  isRefRunId,
-  isTreeSha,
-  nestedGitEntries,
-  newGitlinks,
-} from "./git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
+import { EMPTY_TREE, gitCommand, isTreeSha, nestedGitEntries, newGitlinks } from "./git-args.ts";
 
 /** The empty tree: the base for importing a directory that has no history yet. */
 export { EMPTY_TREE };

@@ -2,7 +2,8 @@ import { Data, Effect } from "effect";
 import { Digest } from "effect/crypto";
 import { canonicalJson } from "../ir/dsl.ts";
 import type { Attestation } from "../schema/types.ts";
-import { isRefRunId, isTreeSha } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
+import { isTreeSha } from "../tree/git-args.ts";
 
 /** Upper bound for serialized attestation note JSON, strictly below Git output limits. */
 export const MAX_NOTE_BYTES = 8 * 1024 * 1024;

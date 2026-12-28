@@ -12,7 +12,7 @@ import {
   PartDefect,
   ToolRunner,
 } from "../../src/engine/services.ts";
-import { simulatePipeline } from "../../src/engine/simulate.ts";
+import { simulatePipeline } from "../../src/sim/simulate.ts";
 import { doctor } from "../../src/ir/doctor.ts";
 import { compileGraph, loop, map, on, par, seq, shadow, step } from "../../src/ir/dsl.ts";
 import type { Flow, GraphIR, StepDef } from "../../src/ir/types.ts";

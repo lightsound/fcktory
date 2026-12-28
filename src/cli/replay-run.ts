@@ -25,7 +25,7 @@ import { takeInTree } from "../replay/trees.ts";
 import type { DurableEvent } from "../schema/types.ts";
 import { readSnapshot } from "../store/events.ts";
 import { ReadSql } from "../store/sql.ts";
-import { isRefRunId } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
 import { driveWhenFree, leaseExpiry, type LiveConfig } from "../run/live.ts";
 import { whyOf } from "../run/machine.ts";
 import { refuse } from "../spec/spec-parts.ts";

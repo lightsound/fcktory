@@ -1,7 +1,8 @@
 import { execFile } from "node:child_process";
 import { Effect, Result } from "effect";
 import { canonicalJson } from "../ir/dsl.ts";
-import { EMPTY_TREE, gitCommand, isRefRunId, isTreeSha } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
+import { EMPTY_TREE, gitCommand, isTreeSha } from "../tree/git-args.ts";
 import {
   MAX_NOTE_BYTES,
   ShipStampError,

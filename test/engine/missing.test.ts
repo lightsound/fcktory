@@ -3,12 +3,12 @@ import { Effect } from "effect";
 import {
   beforeJoin,
   leftBehind,
-  lineOf,
   listed,
   missedOf,
   missingAt,
   outdatedBy,
 } from "../../src/engine/missing.ts";
+import { lineOf } from "../../src/store/line.ts";
 import { decide, type Decision } from "../../src/engine/decide.ts";
 import type { Turn } from "../../src/engine/turn.ts";
 import { planOf } from "../../src/engine/plan.ts";

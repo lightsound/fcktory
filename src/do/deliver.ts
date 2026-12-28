@@ -5,7 +5,8 @@ import { Effect, Result } from "effect";
 import type { CliError } from "effect/cli";
 import { refuse } from "../spec/spec-parts.ts";
 import { inline, oneLine, unhidden } from "../surface/name.ts";
-import { EMPTY_TREE, gitCommand, isRefRunId } from "../tree/git-args.ts";
+import { isRefRunId } from "../engine/run-id.ts";
+import { EMPTY_TREE, gitCommand } from "../tree/git-args.ts";
 import { execGit, TARGET_GIT_ENV, targetGitArgs } from "./base.ts";
 
 /*
