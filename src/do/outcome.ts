@@ -359,36 +359,24 @@ const parseCheck = (port: string, raw: unknown) => {
 /** Why a run stopped that nobody can go on with. */
 export const CANCELLED = "Run は取り消されました";
 
-/** Evaluates a Run's durable event log against its saved plan and returns a single exit outcome. */
-export const evaluateDoOutcome = (input: {
-  readonly plan: Pick<
-    DoPlanRecord,
-    "runId" | "baseTreeSha" | "baseCommitSha" | "request" | "settings" | "spec" | "workflow"
-  >;
+type SavedPlan = Pick<
+  DoPlanRecord,
+  "runId" | "baseTreeSha" | "baseCommitSha" | "request" | "settings" | "spec" | "workflow"
+>;
+type RunCreated = Extract<DurableEvent, { readonly type: "run.created" }>;
+
+interface DoOutcomeInput {
+  readonly plan: SavedPlan;
   readonly expected: ExpectedRunSpec;
   readonly log: ReadonlyArray<DurableEvent>;
   readonly risk?: GateRiskReport;
   readonly dependencies?: DependencyNews;
   readonly exitApproval?: DoExitAnswer;
   readonly reportTails?: ReadonlyMap<string, string>;
-}): DoOutcome => {
-  const { plan, expected, log, risk, dependencies, exitApproval, reportTails } = input;
-  const endedAt = log.at(-1)?.ts ?? 0;
-  const [first] = log;
-  const baseFail = (
-    reasons: ReadonlyArray<string>,
-    mismatches?: ReadonlyArray<string>,
-  ): DoOutcome => ({
-    kind: "failed",
-    reasons,
-    ...(mismatches === undefined ? {} : { mismatches }),
-    facts: emptyFacts(plan, expected.policyDigest, endedAt),
-  });
+}
 
-  if (first?.type !== "run.created") {
-    return baseFail(["Run のログに run.created がありません"]);
-  }
-
+/** What the plan says the Run is, set beside what run.created recorded. */
+const checkAgainstPlan = (plan: SavedPlan, expected: ExpectedRunSpec, first: RunCreated) => {
   // Verify run.created matches the saved plan + compiled spec before trusting any log facts.
   const mismatches: Array<string> = [];
   if (first.runId !== plan.runId) {
@@ -467,28 +455,29 @@ export const evaluateDoOutcome = (input: {
       `plan の testFirst 判定 (${planWantsTestFirst ? "あり" : "なし"}) と spec の test_author (${specHasTestAuthor ? "あり" : "なし"}) が一致しません`,
     );
   }
+  return { mismatches, isChecks, specFinishMode, recipe, customSteps, commandSteps };
+};
 
-  const ir = first.data.graph as GraphIR;
-  const cast = first.data.cast as Cast;
-  const enginePlan = planOf(ir, first.data.policyDigest, first.data.env, first.data.mode);
-  if (enginePlan === undefined) {
-    mismatches.push("run.created のグラフから検査計画（Plan）を組み立てられません");
-  }
-  if (mismatches.length > 0 || enginePlan === undefined) {
-    return baseFail(mismatches, mismatches);
-  }
+/** What every part of the evaluation reads: the plan, the Run as recorded, and its fold. */
+interface Reading {
+  readonly plan: SavedPlan;
+  readonly expected: ExpectedRunSpec;
+  readonly log: ReadonlyArray<DurableEvent>;
+  readonly first: RunCreated;
+  readonly ir: GraphIR;
+  readonly cast: Cast;
+  readonly enginePlan: NonNullable<ReturnType<typeof planOf>>;
+  readonly state: ReturnType<typeof foldEvents>;
+  readonly isImpl: boolean;
+  readonly isChecks: boolean;
+  readonly specFinishMode: "auto" | "always" | "never";
+  readonly recipe: ReturnType<typeof withChecks>;
+  readonly lastTreeSha: string;
+  readonly expectedShip: Parameters<typeof shipAttestations>[3];
+}
 
-  const state = foldEvents(first.runId, log);
-  const isImpl = plan.request.flow === "implement";
-  const lastTreeSha = treeFor(enginePlan, state, [], "main");
-  const expectedShip = {
-    policyDigest: expected.policyDigest,
-    toolchainDigest: first.data.env.toolchainDigest,
-    depsDigest: first.data.env.depsDigest,
-    checkSpecDigests: enginePlan.checkSpecDigests,
-  };
-
-  // Latest work submission (impl summary or investigate report + check result) and final-round steps.
+/** The steps of the round that repeats, and where its last turn stands in the Run. */
+const finalRoundOf = ({ recipe, ir, state, isImpl }: Reading) => {
   const workNodeId = isImpl ? "impl" : "investigate";
   const roundsSteps = roundsOf(recipe);
   const roundsCustomSteps = roundsSteps.filter((s): s is AiStep => s.step === "ai");
@@ -514,7 +503,19 @@ export const evaluateDoOutcome = (input: {
           },
         ];
   const finalRoundKey = (nodeId: string) => nodeKey(finalRoundScope, nodeId);
+  return {
+    workNodeId,
+    roundsCustomSteps,
+    roundsWriters,
+    roundsWriteIds,
+    roundsRejecters,
+    finalRoundKey,
+  };
+};
+type Round = ReturnType<typeof finalRoundOf>;
 
+/** One pass over the log for what the events alone tell: seals, failures, Gates, the AIs used. */
+const scanLog = ({ log, state, ir, cast }: Reading, { workNodeId, roundsWriteIds }: Round) => {
   const sealingByExec = new Map<string, Extract<DurableEvent, { readonly type: "exec.sealing" }>>();
   const finalSealingByNode = new Map<
     string,
@@ -618,7 +619,31 @@ export const evaluateDoOutcome = (input: {
       }
     }
   }
+  return {
+    sealingByExec,
+    finalSealingByNode,
+    finalSealedByNode,
+    failedDetailByKey,
+    gateOpenedSeq,
+    usedAis,
+    lastWorkSeq,
+    lastWorkExecId,
+    lastImplSealed,
+    lastTestAuthorSealed,
+    traversedExhausted,
+    runFailedEvent,
+  };
+};
+type Scan = ReturnType<typeof scanLog>;
 
+/** What the work handed in: its summary, the tests written first, each step's answer, the report. */
+const workFactsOf = (
+  { plan, log, isImpl, lastTreeSha }: Reading,
+  scan: Scan,
+  customSteps: ReturnType<typeof customStepsOf>,
+) => {
+  const { sealingByExec, finalSealingByNode, lastWorkSeq, lastWorkExecId } = scan;
+  const { lastImplSealed, lastTestAuthorSealed } = scan;
   const lastWorkSealing =
     lastWorkExecId === undefined ? undefined : sealingByExec.get(lastWorkExecId);
   const summary =
@@ -680,11 +705,11 @@ export const evaluateDoOutcome = (input: {
   }
 
   const subjectSha = isImpl ? lastTreeSha : (investigation?.reportSha256 ?? lastTreeSha);
+  return { summary, testAuthor, stepFacts, investigation, subjectSha };
+};
 
-  // Tests & command steps on lastTreeSha (reusing attest.ts's machine_proof match criteria).
-  const allToolNodes = Object.values(ir.nodes).filter(
-    (n): n is Extract<GraphIR["nodes"][string], { readonly kind: "tool" }> => n.kind === "tool",
-  );
+/** The reports made and the times of the starts after the last work, by node. */
+const reportsOf = (log: ReadonlyArray<DurableEvent>, lastWorkSeq: number) => {
   const artifactUriById = new Map<string, string>();
   const lastArtifactByNode = new Map<string, { readonly id: string; readonly uri: string }>();
   const lastStartTsByNode = new Map<string, number>();
@@ -702,7 +727,147 @@ export const evaluateDoOutcome = (input: {
       lastStartTsByNode.set(e.nodeId, e.ts);
     }
   }
+  return { artifactUriById, lastArtifactByNode, lastStartTsByNode };
+};
 
+interface ToolSight {
+  readonly reading: Reading;
+  readonly scan: Scan;
+  readonly reports: ReturnType<typeof reportsOf>;
+  readonly reportTails: ReadonlyMap<string, string> | undefined;
+  /** Filled as the checks are read: a check that passed on another tree alone, and that tree. */
+  readonly otherTreeProofs: Map<string, string>;
+}
+
+/** How one check stands on the last tree. */
+const toolFact = (
+  { reading, scan, reports, reportTails, otherTreeProofs }: ToolSight,
+  tool: Extract<GraphIR["nodes"][string], { readonly kind: "tool" }>,
+  kind: "command" | "test",
+  id: string,
+  label: string,
+): Omit<DoOutcomeCommandFact, "number"> => {
+  const { state, enginePlan, first, lastTreeSha, log } = reading;
+  const { lastWorkSeq, runFailedEvent } = scan;
+  const { artifactUriById, lastArtifactByNode, lastStartTsByNode } = reports;
+  const checkId = tool.checkId;
+  const validProof = state.run.attestations.findLast(
+    (att) =>
+      att.kind === "machine_proof" &&
+      att.checkId === checkId &&
+      att.checkSpecDigest === enginePlan.checkSpecDigests[checkId] &&
+      att.toolchainDigest === first.data.env.toolchainDigest &&
+      att.depsDigest === first.data.env.depsDigest &&
+      att.treeSha === lastTreeSha,
+  );
+  const lastCheckEvt = [...log]
+    .reverse()
+    .find(
+      (e) =>
+        e.seq > lastWorkSeq &&
+        ((e.type === "check.finished" && e.data.checkId === checkId) ||
+          (e.type === "node.failed" && e.nodeId === tool.id)),
+    );
+  const startTs = lastStartTsByNode.get(tool.id);
+  const durationMs =
+    startTs !== undefined && lastCheckEvt !== undefined
+      ? Math.max(0, lastCheckEvt.ts - startTs)
+      : undefined;
+  const reportId =
+    lastCheckEvt?.type === "check.finished" && lastCheckEvt.data.reportId !== undefined
+      ? lastCheckEvt.data.reportId
+      : lastArtifactByNode.get(tool.id)?.id;
+  const reportUri =
+    reportId !== undefined ? artifactUriById.get(reportId) : lastArtifactByNode.get(tool.id)?.uri;
+  const outputTail =
+    reportUri !== undefined
+      ? reportTails?.get(reportUri)
+      : reportId !== undefined
+        ? reportTails?.get(reportId)
+        : undefined;
+
+  if (validProof !== undefined) {
+    return {
+      id,
+      checkId,
+      label,
+      kind,
+      status: "passed",
+      ...(durationMs === undefined ? {} : { durationMs }),
+      ...(reportId === undefined ? {} : { reportId }),
+      ...(reportUri === undefined ? {} : { reportUri }),
+    };
+  }
+  const other = state.run.attestations.findLast(
+    (att) => att.kind === "machine_proof" && att.checkId === checkId && att.treeSha !== lastTreeSha,
+  );
+  if (other?.kind === "machine_proof") otherTreeProofs.set(checkId, other.treeSha);
+
+  if (lastCheckEvt?.type === "check.finished" && lastCheckEvt.data.status === "fail") {
+    return {
+      id,
+      checkId,
+      label,
+      kind,
+      status: "failed",
+      ...(durationMs === undefined ? {} : { durationMs }),
+      ...(reportId === undefined ? {} : { reportId }),
+      ...(reportUri === undefined ? {} : { reportUri }),
+      ...(outputTail === undefined ? {} : { outputTail }),
+    };
+  }
+  if (
+    lastCheckEvt?.type === "node.failed" ||
+    (lastCheckEvt?.type === "check.finished" && lastCheckEvt.data.status === "inconclusive")
+  ) {
+    const failure: FailureKind =
+      lastCheckEvt.type === "node.failed" ? lastCheckEvt.data.failure : "check_inconclusive";
+    const detail = lastCheckEvt.type === "node.failed" ? lastCheckEvt.data.detail : undefined;
+    return {
+      id,
+      checkId,
+      label,
+      kind,
+      status: "unrunnable",
+      ...(durationMs === undefined ? {} : { durationMs }),
+      failure,
+      ...(detail === undefined ? {} : { detail }),
+      ...(reportId === undefined ? {} : { reportId }),
+      ...(reportUri === undefined ? {} : { reportUri }),
+      ...(outputTail === undefined ? {} : { outputTail }),
+    };
+  }
+  if (runFailedEvent?.data.cause?.nodeId === tool.id) {
+    return {
+      id,
+      checkId,
+      label,
+      kind,
+      status: "unrunnable",
+      ...(durationMs === undefined ? {} : { durationMs }),
+      failure: runFailedEvent.data.failure,
+      ...(runFailedEvent.data.cause.detail === undefined
+        ? {}
+        : { detail: runFailedEvent.data.cause.detail }),
+      ...(reportId === undefined ? {} : { reportId }),
+      ...(reportUri === undefined ? {} : { reportUri }),
+      ...(outputTail === undefined ? {} : { outputTail }),
+    };
+  }
+  return { id, checkId, label, kind, status: "not_run" };
+};
+
+/** Tests & command steps on lastTreeSha (reusing attest.ts's machine_proof match criteria). */
+const checkFactsOf = (
+  reading: Reading,
+  scan: Scan,
+  commandSteps: ReturnType<typeof commandStepsOf>,
+  reportTails: ReadonlyMap<string, string> | undefined,
+) => {
+  const { plan, log, ir, isChecks, recipe } = reading;
+  const allToolNodes = Object.values(ir.nodes).filter(
+    (n): n is Extract<GraphIR["nodes"][string], { readonly kind: "tool" }> => n.kind === "tool",
+  );
   const commandByNodeId = new Map<string, (typeof commandSteps)[number]>(
     commandSteps.map((c) => [`cmd_${c.id}`, c] as const),
   );
@@ -712,123 +877,16 @@ export const evaluateDoOutcome = (input: {
   const failedTests: Array<string> = [];
   const notRunTests: Array<string> = [];
   const otherTreeProofs = new Map<string, string>();
-
-  const evalToolNode = (
-    tool: Extract<GraphIR["nodes"][string], { readonly kind: "tool" }>,
-    kind: "command" | "test",
-    id: string,
-    label: string,
-  ): Omit<DoOutcomeCommandFact, "number"> => {
-    const checkId = tool.checkId;
-    const validProof = state.run.attestations.findLast(
-      (att) =>
-        att.kind === "machine_proof" &&
-        att.checkId === checkId &&
-        att.checkSpecDigest === enginePlan.checkSpecDigests[checkId] &&
-        att.toolchainDigest === first.data.env.toolchainDigest &&
-        att.depsDigest === first.data.env.depsDigest &&
-        att.treeSha === lastTreeSha,
-    );
-    const lastCheckEvt = [...log]
-      .reverse()
-      .find(
-        (e) =>
-          e.seq > lastWorkSeq &&
-          ((e.type === "check.finished" && e.data.checkId === checkId) ||
-            (e.type === "node.failed" && e.nodeId === tool.id)),
-      );
-    const startTs = lastStartTsByNode.get(tool.id);
-    const durationMs =
-      startTs !== undefined && lastCheckEvt !== undefined
-        ? Math.max(0, lastCheckEvt.ts - startTs)
-        : undefined;
-    const reportId =
-      lastCheckEvt?.type === "check.finished" && lastCheckEvt.data.reportId !== undefined
-        ? lastCheckEvt.data.reportId
-        : lastArtifactByNode.get(tool.id)?.id;
-    const reportUri =
-      reportId !== undefined ? artifactUriById.get(reportId) : lastArtifactByNode.get(tool.id)?.uri;
-    const outputTail =
-      reportUri !== undefined
-        ? reportTails?.get(reportUri)
-        : reportId !== undefined
-          ? reportTails?.get(reportId)
-          : undefined;
-
-    if (validProof !== undefined) {
-      return {
-        id,
-        checkId,
-        label,
-        kind,
-        status: "passed",
-        ...(durationMs === undefined ? {} : { durationMs }),
-        ...(reportId === undefined ? {} : { reportId }),
-        ...(reportUri === undefined ? {} : { reportUri }),
-      };
-    }
-    const other = state.run.attestations.findLast(
-      (att) =>
-        att.kind === "machine_proof" && att.checkId === checkId && att.treeSha !== lastTreeSha,
-    );
-    if (other?.kind === "machine_proof") otherTreeProofs.set(checkId, other.treeSha);
-
-    if (lastCheckEvt?.type === "check.finished" && lastCheckEvt.data.status === "fail") {
-      return {
-        id,
-        checkId,
-        label,
-        kind,
-        status: "failed",
-        ...(durationMs === undefined ? {} : { durationMs }),
-        ...(reportId === undefined ? {} : { reportId }),
-        ...(reportUri === undefined ? {} : { reportUri }),
-        ...(outputTail === undefined ? {} : { outputTail }),
-      };
-    }
-    if (
-      lastCheckEvt?.type === "node.failed" ||
-      (lastCheckEvt?.type === "check.finished" && lastCheckEvt.data.status === "inconclusive")
-    ) {
-      const failure: FailureKind =
-        lastCheckEvt.type === "node.failed" ? lastCheckEvt.data.failure : "check_inconclusive";
-      const detail = lastCheckEvt.type === "node.failed" ? lastCheckEvt.data.detail : undefined;
-      return {
-        id,
-        checkId,
-        label,
-        kind,
-        status: "unrunnable",
-        ...(durationMs === undefined ? {} : { durationMs }),
-        failure,
-        ...(detail === undefined ? {} : { detail }),
-        ...(reportId === undefined ? {} : { reportId }),
-        ...(reportUri === undefined ? {} : { reportUri }),
-        ...(outputTail === undefined ? {} : { outputTail }),
-      };
-    }
-    if (runFailedEvent?.data.cause?.nodeId === tool.id) {
-      return {
-        id,
-        checkId,
-        label,
-        kind,
-        status: "unrunnable",
-        ...(durationMs === undefined ? {} : { durationMs }),
-        failure: runFailedEvent.data.failure,
-        ...(runFailedEvent.data.cause.detail === undefined
-          ? {}
-          : { detail: runFailedEvent.data.cause.detail }),
-        ...(reportId === undefined ? {} : { reportId }),
-        ...(reportUri === undefined ? {} : { reportUri }),
-        ...(outputTail === undefined ? {} : { outputTail }),
-      };
-    }
-    return { id, checkId, label, kind, status: "not_run" };
+  const sight: ToolSight = {
+    reading,
+    scan,
+    reports: reportsOf(log, scan.lastWorkSeq),
+    reportTails,
+    otherTreeProofs,
   };
 
   for (const tool of testToolNodes) {
-    const fact = evalToolNode(tool, "test", tool.checkId, tool.label);
+    const fact = toolFact(sight, tool, "test", tool.checkId, tool.label);
     if (fact.status === "passed") passedTests.push(tool.checkId);
     else if (fact.status === "failed" || fact.status === "unrunnable")
       failedTests.push(tool.checkId);
@@ -857,7 +915,7 @@ export const evaluateDoOutcome = (input: {
         if (tool?.kind === "tool") {
           commandFacts.push({
             number: numberOf(s),
-            ...evalToolNode(tool, "command", s.id, s.label),
+            ...toolFact(sight, tool, "command", s.id, s.label),
           });
         }
       } else if (s.step === "tests") {
@@ -866,7 +924,7 @@ export const evaluateDoOutcome = (input: {
           if (tool !== undefined) {
             commandFacts.push({
               number: numberOf(s),
-              ...evalToolNode(tool, "test", t.id, tool.label),
+              ...toolFact(sight, tool, "test", t.id, tool.label),
             });
           }
         }
@@ -879,17 +937,68 @@ export const evaluateDoOutcome = (input: {
       if (tool?.kind === "tool") {
         commandFacts.push({
           number: numberOf(c),
-          ...evalToolNode(tool, "command", c.id, c.label),
+          ...toolFact(sight, tool, "command", c.id, c.label),
         });
       }
     }
   }
   const allCommandsPassed =
     commandFacts === undefined || commandFacts.every((c) => c.status === "passed");
+  return {
+    allToolNodes,
+    configuredTests,
+    passedTests,
+    failedTests,
+    notRunTests,
+    otherTreeProofs,
+    commandFacts,
+    allCommandsPassed,
+  };
+};
+type Checks = ReturnType<typeof checkFactsOf>;
 
-  // Review facts (reusing stopsOf, endOf, missingAt, findingsNow, reviewsOf, doubtsOf, unresolvedAt).
-  const stops = stopsOf(log);
-  const endSummary = endOf(log);
+/** What each reviewer of the councils answered last, or why it has no answer. */
+const reviewAnswersOf = (
+  { enginePlan, cast, state, log }: Reading,
+  councils: ReturnType<typeof councilsNow>,
+  missingKeys: ReadonlySet<string>,
+  failedDetailByKey: Scan["failedDetailByKey"],
+) => {
+  const finalAnswers: Array<NonNullable<DoOutcomeFacts["review"]>["finalAnswers"][number]> = [];
+  for (const council of reviewsOf(enginePlan, cast, state, log, councils)) {
+    for (const { reviews } of council.peers) {
+      for (const r of reviews) {
+        if (r.submission !== undefined) {
+          finalAnswers.push({
+            nodeId: r.nodeId,
+            vendor: r.vendor,
+            status: r.submission.advances ? "approved" : "rejected",
+            findingsCount: r.submission.review?.findings.length ?? 0,
+          });
+        } else {
+          const key = nodeKey(r.scope, r.nodeId);
+          const failInfo = failedDetailByKey.get(key);
+          finalAnswers.push({
+            nodeId: r.nodeId,
+            vendor: r.vendor,
+            status: missingKeys.has(key) ? "missing" : "failed",
+            findingsCount: 0,
+            ...(failInfo?.detail === undefined ? {} : { detail: failInfo.detail }),
+          });
+        }
+      }
+    }
+  }
+  return finalAnswers;
+};
+
+/** Review facts (reusing endOf, missingAt, findingsNow, reviewsOf, doubtsOf, unresolvedAt). */
+const reviewFactsOf = (
+  reading: Reading,
+  { failedDetailByKey }: Scan,
+  endSummary: ReturnType<typeof endOf>,
+): DoOutcomeFacts["review"] => {
+  const { first, ir, cast, enginePlan, state, log } = reading;
   let reviewFacts: DoOutcomeFacts["review"];
   if (first.data.review !== undefined) {
     const missing = missingAt(ir, state.run, log, undefined);
@@ -901,31 +1010,7 @@ export const evaluateDoOutcome = (input: {
     );
     const wordOf = wordsOf(log);
 
-    const finalAnswers: Array<NonNullable<DoOutcomeFacts["review"]>["finalAnswers"][number]> = [];
-    for (const council of reviewsOf(enginePlan, cast, state, log, councils)) {
-      for (const { reviews } of council.peers) {
-        for (const r of reviews) {
-          if (r.submission !== undefined) {
-            finalAnswers.push({
-              nodeId: r.nodeId,
-              vendor: r.vendor,
-              status: r.submission.advances ? "approved" : "rejected",
-              findingsCount: r.submission.review?.findings.length ?? 0,
-            });
-          } else {
-            const key = nodeKey(r.scope, r.nodeId);
-            const failInfo = failedDetailByKey.get(key);
-            finalAnswers.push({
-              nodeId: r.nodeId,
-              vendor: r.vendor,
-              status: missingKeys.has(key) ? "missing" : "failed",
-              findingsCount: 0,
-              ...(failInfo?.detail === undefined ? {} : { detail: failInfo.detail }),
-            });
-          }
-        }
-      }
-    }
+    const finalAnswers = reviewAnswersOf(reading, councils, missingKeys, failedDetailByKey);
 
     const openIds = new Set<string>();
     const openFindings: Array<NonNullable<DoOutcomeFacts["review"]>["openFindings"][number]> = [];
@@ -993,8 +1078,14 @@ export const evaluateDoOutcome = (input: {
         : { resolvedByOther: endSummary.resolvedByOther }),
     };
   }
+  return reviewFacts;
+};
 
-  // Judge fact in the final round (after lastWorkSeq).
+/** Judge fact in the final round (after lastWorkSeq). */
+const judgeOf = (
+  log: ReadonlyArray<DurableEvent>,
+  lastWorkSeq: number,
+): DoOutcomeFacts["judge"] => {
   let judge: DoOutcomeFacts["judge"];
   const lastJudgeEvent = [...log]
     .reverse()
@@ -1021,8 +1112,17 @@ export const evaluateDoOutcome = (input: {
       ...(lastJudgeEvent.data.detail === undefined ? {} : { detail: lastJudgeEvent.data.detail }),
     };
   }
+  return judge;
+};
 
-  // Human Gates & exit approval (count pushbacks from raw log because later rounds supersede gates).
+/** Human Gates & exit approval (count pushbacks from raw log because later rounds supersede gates). */
+const humanOf = (
+  { expected, log, state, lastTreeSha, expectedShip }: Reading,
+  { gateOpenedSeq, lastWorkSeq }: Scan,
+  subjectSha: string,
+  exitApproval: DoExitAnswer | undefined,
+  mismatches: Array<string>,
+) => {
   const pushbackCount = log.filter(
     (e) => e.type === "gate.resolved" && !inShadow(e.scope) && e.data.port === "pushback",
   ).length;
@@ -1097,70 +1197,14 @@ export const evaluateDoOutcome = (input: {
       };
     }
   }
+  return { pushbackCount, human, humanApprovedInRun };
+};
 
-  const exhausted =
-    stops.length > 0 || traversedExhausted || runFailedEvent?.data.cause?.why === "budget";
-  const effectiveRisk: GateRiskReport | undefined = isImpl
-    ? (risk ??
-      (lastTreeSha === plan.baseTreeSha
-        ? {
-            tier: "tier0",
-            reasons: ["no file changes"],
-            changedPaths: [],
-            deletedPaths: [],
-            protectedHits: [],
-          }
-        : undefined))
-    : undefined;
-
-  const approvalMode: DoOutcomeFacts["approvalMode"] =
-    human?.approvedFinal === true
-      ? human.source === "gate"
-        ? "human_gate"
-        : "human_exit"
-      : judge?.status === "skip"
-        ? "judge_skip"
-        : specFinishMode === "never"
-          ? "finish_never"
-          : "none";
-
-  const facts: DoOutcomeFacts = {
-    runId: plan.runId,
-    flow: plan.request.flow,
-    ...(plan.workflow === undefined ? {} : { workflow: { name: plan.workflow.name } }),
-    ...(stepFacts.length === 0 ? {} : { steps: stepFacts }),
-    ...(commandFacts === undefined ? {} : { commands: commandFacts }),
-    baseTreeSha: plan.baseTreeSha,
-    lastTreeSha,
-    subjectSha,
-    policyDigest: expected.policyDigest,
-    endedAt,
-    ...(summary === undefined ? {} : { summary }),
-    ...(testAuthor === undefined ? {} : { testAuthor }),
-    ...(investigation === undefined ? {} : { investigation }),
-    tests: {
-      configured: configuredTests,
-      passed: passedTests,
-      failed: failedTests,
-      notRun: notRunTests,
-    },
-    ...(reviewFacts === undefined ? {} : { review: reviewFacts }),
-    ...(judge === undefined ? {} : { judge }),
-    ...(human === undefined ? {} : { human }),
-    pushbackCount,
-    approvalMode,
-    exhausted,
-    stops,
-    usedAis,
-    ...(effectiveRisk === undefined ? {} : { risk: effectiveRisk }),
-    ...(dependencies === undefined || dependencies.kind === "none" ? {} : { dependencies }),
-  };
-
-  if (mismatches.length > 0) {
-    return { kind: "failed", reasons: mismatches, mismatches, facts };
-  }
-
-  // Non-terminal & failure statuses.
+/** A Run that was cancelled, or has not ended: what it is waiting on. */
+const unfinishedOutcome = (
+  state: Reading["state"],
+  facts: DoOutcomeFacts,
+): DoOutcome | undefined => {
   if (state.run.status === "cancelled") {
     return { kind: "stopped", reasons: [CANCELLED], facts };
   }
@@ -1184,98 +1228,125 @@ export const evaluateDoOutcome = (input: {
     }
     return { kind: "stopped", reasons: ["Run はまだ完了していません"], facts };
   }
+  return undefined;
+};
 
-  if (isChecks) {
-    const items = commandFacts ?? [];
-    const unrunnable = items.filter((c) => c.status === "unrunnable" || c.status === "not_run");
-    const failed = items.filter((c) => c.status === "failed");
-    if (unrunnable.length > 0) {
-      return {
-        kind: "failed",
-        reasons: unrunnable.map((c) =>
-          c.status === "not_run"
-            ? `${c.label}: 実行されませんでした`
-            : `${c.label}: 動かせませんでした（${failureLabelJa(c.failure)}${c.detail ? ` — ${c.detail}` : ""}）`,
-        ),
-        facts,
-      };
-    }
-    if (failed.length > 0) {
-      return {
-        kind: "checks_failed",
-        reasons: failed.map((c) => `${c.label}: 不合格`),
-        facts,
-      };
-    }
-    if (state.run.status === "failed") {
-      return {
-        kind: "failed",
-        reasons: [
-          `検査工程が失敗しました（${runFailedEvent?.data.failure ?? state.run.failure ?? "unknown"}）`,
-        ],
-        facts,
-      };
-    }
-    return { kind: "deliver", reasons: [], facts };
+/** The outcome of a `checks` flow that ended: every check ran and passed, or which did not. */
+const checksOutcome = (
+  { state }: Reading,
+  { runFailedEvent }: Scan,
+  commandFacts: Checks["commandFacts"],
+  facts: DoOutcomeFacts,
+): DoOutcome => {
+  const items = commandFacts ?? [];
+  const unrunnable = items.filter((c) => c.status === "unrunnable" || c.status === "not_run");
+  const failed = items.filter((c) => c.status === "failed");
+  if (unrunnable.length > 0) {
+    return {
+      kind: "failed",
+      reasons: unrunnable.map((c) =>
+        c.status === "not_run"
+          ? `${c.label}: 実行されませんでした`
+          : `${c.label}: 動かせませんでした（${failureLabelJa(c.failure)}${c.detail ? ` — ${c.detail}` : ""}）`,
+      ),
+      facts,
+    };
   }
-
-  let rescuedJudgeFailure = false;
+  if (failed.length > 0) {
+    return {
+      kind: "checks_failed",
+      reasons: failed.map((c) => `${c.label}: 不合格`),
+      facts,
+    };
+  }
   if (state.run.status === "failed") {
-    const cause = runFailedEvent?.data.cause;
-    const failure = state.run.failure ?? runFailedEvent?.data.failure;
-    const unsafeFailure =
-      failure === "cancelled" || failure === "sandbox_violation" || failure === "secret_detected";
-
-    // Only rescue a failed judge when every prior stage in its round succeeded cleanly.
-    const reviewOk =
-      !isImpl ||
-      first.data.review === undefined ||
-      Object.keys(ir.pars).every(
-        (parId) => state.trail.joined[nodeKey(cause?.scope ?? [], parId)] !== undefined,
-      );
-    const roundsCustomOk = roundsCustomSteps.every((s) => {
-      const v = state.run.nodes[nodeKey(cause?.scope ?? [], `step_${s.id}`)];
-      return (
-        v?.status === "completed" &&
-        (s.canReject === true ? v.port === "approved" : v.port === "done")
-      );
-    });
-    const isJudgeOnlyFailure =
-      cause?.why === "node_failed" &&
-      cause.nodeId === "judge" &&
-      !unsafeFailure &&
-      specFinishMode === "auto" &&
-      judge?.status === "failed" &&
-      roundsCustomOk &&
-      allCommandsPassed &&
-      (isImpl
-        ? state.run.nodes[nodeKey(cause.scope, "impl")]?.status === "completed" &&
-          passedTests.length === configuredTests.length &&
-          reviewOk
-        : state.run.nodes[nodeKey(cause.scope, "investigate")]?.status === "completed" &&
-          state.run.nodes[nodeKey(cause.scope, "check")]?.port === "approved");
-
-    if (isJudgeOnlyFailure) {
-      rescuedJudgeFailure = true;
-    } else if (cause?.why !== "budget") {
-      const nodeLabel = cause?.nodeId ?? "unknown";
-      const detail =
-        cause?.detail ??
-        (cause ? failedDetailByKey.get(nodeKey(cause.scope, cause.nodeId))?.detail : undefined);
-      const reason = withGeminiHomeBusyHint(
-        cause?.nodeId === "test_author"
-          ? `テストを先に作る工程（test_author）が失敗しました（${failureLabelJa(failure)}${detail ? ` — ${detail}` : ""}）`
-          : `工程が失敗しました（${nodeLabel}: ${failure ?? "unknown"}${detail ? ` — ${detail}` : ""}）`,
-      );
-      return { kind: "failed", reasons: [reason], facts };
-    }
+    return {
+      kind: "failed",
+      reasons: [
+        `検査工程が失敗しました（${runFailedEvent?.data.failure ?? state.run.failure ?? "unknown"}）`,
+      ],
+      facts,
+    };
   }
+  return { kind: "deliver", reasons: [], facts };
+};
 
-  // Discarded by human (at Gate last or exit).
-  if (human?.port === "discard") {
-    return { kind: "discarded", reasons: ["人が破棄を選びました"], facts };
+/**
+ * A Run that failed: the failure to report, or "judge_only" when the judge alone failed after
+ * all before it went well, or nothing when the budget ran out (an exhausted Run is asked about).
+ */
+const failedRunOutcome = (
+  { first, ir, state, isImpl, specFinishMode }: Reading,
+  { runFailedEvent, failedDetailByKey }: Scan,
+  { roundsCustomSteps }: Round,
+  { allCommandsPassed, passedTests, configuredTests }: Checks,
+  facts: DoOutcomeFacts,
+): DoOutcome | "judge_only" | undefined => {
+  const { judge } = facts;
+  const cause = runFailedEvent?.data.cause;
+  const failure = state.run.failure ?? runFailedEvent?.data.failure;
+  const unsafeFailure =
+    failure === "cancelled" || failure === "sandbox_violation" || failure === "secret_detected";
+
+  // Only rescue a failed judge when every prior stage in its round succeeded cleanly.
+  const reviewOk =
+    !isImpl ||
+    first.data.review === undefined ||
+    Object.keys(ir.pars).every(
+      (parId) => state.trail.joined[nodeKey(cause?.scope ?? [], parId)] !== undefined,
+    );
+  const roundsCustomOk = roundsCustomSteps.every((s) => {
+    const v = state.run.nodes[nodeKey(cause?.scope ?? [], `step_${s.id}`)];
+    return (
+      v?.status === "completed" &&
+      (s.canReject === true ? v.port === "approved" : v.port === "done")
+    );
+  });
+  const isJudgeOnlyFailure =
+    cause?.why === "node_failed" &&
+    cause.nodeId === "judge" &&
+    !unsafeFailure &&
+    specFinishMode === "auto" &&
+    judge?.status === "failed" &&
+    roundsCustomOk &&
+    allCommandsPassed &&
+    (isImpl
+      ? state.run.nodes[nodeKey(cause.scope, "impl")]?.status === "completed" &&
+        passedTests.length === configuredTests.length &&
+        reviewOk
+      : state.run.nodes[nodeKey(cause.scope, "investigate")]?.status === "completed" &&
+        state.run.nodes[nodeKey(cause.scope, "check")]?.port === "approved");
+
+  if (isJudgeOnlyFailure) return "judge_only";
+  if (cause?.why !== "budget") {
+    const nodeLabel = cause?.nodeId ?? "unknown";
+    const detail =
+      cause?.detail ??
+      (cause ? failedDetailByKey.get(nodeKey(cause.scope, cause.nodeId))?.detail : undefined);
+    const reason = withGeminiHomeBusyHint(
+      cause?.nodeId === "test_author"
+        ? `テストを先に作る工程（test_author）が失敗しました（${failureLabelJa(failure)}${detail ? ` — ${detail}` : ""}）`
+        : `工程が失敗しました（${nodeLabel}: ${failure ?? "unknown"}${detail ? ` — ${detail}` : ""}）`,
+    );
+    return { kind: "failed", reasons: [reason], facts };
   }
+  return undefined;
+};
 
+/** The writers and the rejecting steps of the last round ended as a result to hand over needs. */
+const roundMismatches = (
+  { state, isImpl, lastTreeSha }: Reading,
+  { finalSealedByNode, finalSealingByNode }: Scan,
+  { roundsWriters, roundsRejecters, finalRoundKey }: Round,
+  {
+    exhausted,
+    rescuedJudgeFailure,
+  }: {
+    readonly exhausted: boolean;
+    readonly rescuedJudgeFailure: boolean;
+  },
+  mismatches: Array<string>,
+): void => {
   // Require every writer in the final round to seal & complete, and match the last writer's tree.
   if (isImpl && (state.run.status === "completed" || rescuedJudgeFailure)) {
     for (const w of roundsWriters) {
@@ -1331,7 +1402,17 @@ export const evaluateDoOutcome = (input: {
       }
     }
   }
+};
 
+/** The proofs and the approval the facts need, when the Run did not run out of tries. */
+const proofMismatches = (
+  { plan, state, isImpl, specFinishMode, lastTreeSha, expectedShip }: Reading,
+  { allToolNodes, configuredTests, passedTests, otherTreeProofs, commandFacts }: Checks,
+  facts: DoOutcomeFacts,
+  humanApprovedInRun: boolean,
+  mismatches: Array<string>,
+): void => {
+  const { exhausted, judge, human, risk: effectiveRisk } = facts;
   // Verify evidence consistency on non-exhausted runs (reusing shipAttestations when gate-approved).
   if (!exhausted) {
     if (isImpl) {
@@ -1382,11 +1463,16 @@ export const evaluateDoOutcome = (input: {
   if (isImpl && lastTreeSha !== plan.baseTreeSha && effectiveRisk === undefined) {
     mismatches.push("変更ファイルと危険度（protectedHits）の計算結果がありません");
   }
+};
 
-  if (mismatches.length > 0) {
-    return { kind: "failed", reasons: mismatches, mismatches, facts };
-  }
-
+/** The outcome when the owner must be asked, or nothing when there is no reason to ask. */
+const askOutcome = (
+  { isImpl }: Reading,
+  facts: DoOutcomeFacts,
+  rescuedJudgeFailure: boolean,
+  dependencies: DependencyNews | undefined,
+): DoOutcome | undefined => {
+  const { exhausted, judge, human, risk: effectiveRisk } = facts;
   // Exactly 4 mandatory ask triggers when the owner has not approved the final tree/report.
   if (human?.approvedFinal !== true) {
     const askTriggers: Array<AskTrigger> = [];
@@ -1418,10 +1504,216 @@ export const evaluateDoOutcome = (input: {
       return { kind: "ask", reasons: askReasons, askTriggers, facts };
     }
   }
+  return undefined;
+};
+
+/** The risk of the change: the one handed in, or none at all for a tree that did not change. */
+const riskOf = (
+  { plan, isImpl, lastTreeSha }: Reading,
+  risk: GateRiskReport | undefined,
+): GateRiskReport | undefined =>
+  isImpl
+    ? (risk ??
+      (lastTreeSha === plan.baseTreeSha
+        ? {
+            tier: "tier0",
+            reasons: ["no file changes"],
+            changedPaths: [],
+            deletedPaths: [],
+            protectedHits: [],
+          }
+        : undefined))
+    : undefined;
+
+const approvalModeOf = (
+  human: DoOutcomeFacts["human"],
+  judge: DoOutcomeFacts["judge"],
+  specFinishMode: Reading["specFinishMode"],
+): DoOutcomeFacts["approvalMode"] =>
+  human?.approvedFinal === true
+    ? human.source === "gate"
+      ? "human_gate"
+      : "human_exit"
+    : judge?.status === "skip"
+      ? "judge_skip"
+      : specFinishMode === "never"
+        ? "finish_never"
+        : "none";
+
+/** Decides the one outcome from the facts, once the Run is known to be the plan's own. */
+const outcomeOf = (
+  reading: Reading,
+  scan: Scan,
+  round: Round,
+  checks: Checks,
+  facts: DoOutcomeFacts,
+  humanApprovedInRun: boolean,
+  mismatches: Array<string>,
+  dependencies: DependencyNews | undefined,
+): DoOutcome => {
+  const { plan, state, isImpl, isChecks, lastTreeSha } = reading;
+  const { human, exhausted } = facts;
+  const unfinished = unfinishedOutcome(state, facts);
+  if (unfinished !== undefined) return unfinished;
+  if (isChecks) return checksOutcome(reading, scan, checks.commandFacts, facts);
+
+  const failedRun =
+    state.run.status === "failed"
+      ? failedRunOutcome(reading, scan, round, checks, facts)
+      : undefined;
+  if (failedRun !== undefined && failedRun !== "judge_only") return failedRun;
+  const rescuedJudgeFailure = failedRun === "judge_only";
+
+  // Discarded by human (at Gate last or exit).
+  if (human?.port === "discard") {
+    return { kind: "discarded", reasons: ["人が破棄を選びました"], facts };
+  }
+
+  roundMismatches(reading, scan, round, { exhausted, rescuedJudgeFailure }, mismatches);
+  proofMismatches(reading, checks, facts, humanApprovedInRun, mismatches);
+
+  if (mismatches.length > 0) {
+    return { kind: "failed", reasons: mismatches, mismatches, facts };
+  }
+
+  const ask = askOutcome(reading, facts, rescuedJudgeFailure, dependencies);
+  if (ask !== undefined) return ask;
 
   if (isImpl && lastTreeSha === plan.baseTreeSha) {
     return { kind: "empty", reasons: ["ファイルの変更が 1 つもありません"], facts };
   }
 
   return { kind: "deliver", reasons: [], facts };
+};
+
+/** Evaluates a Run's durable event log against its saved plan and returns a single exit outcome. */
+export const evaluateDoOutcome = (input: DoOutcomeInput): DoOutcome => {
+  const { plan, expected, log, risk, dependencies, exitApproval, reportTails } = input;
+  const endedAt = log.at(-1)?.ts ?? 0;
+  const [first] = log;
+  const baseFail = (
+    reasons: ReadonlyArray<string>,
+    mismatches?: ReadonlyArray<string>,
+  ): DoOutcome => ({
+    kind: "failed",
+    reasons,
+    ...(mismatches === undefined ? {} : { mismatches }),
+    facts: emptyFacts(plan, expected.policyDigest, endedAt),
+  });
+
+  if (first?.type !== "run.created") {
+    return baseFail(["Run のログに run.created がありません"]);
+  }
+
+  const { mismatches, isChecks, specFinishMode, recipe, customSteps, commandSteps } =
+    checkAgainstPlan(plan, expected, first);
+
+  const ir = first.data.graph as GraphIR;
+  const cast = first.data.cast as Cast;
+  const enginePlan = planOf(ir, first.data.policyDigest, first.data.env, first.data.mode);
+  if (enginePlan === undefined) {
+    mismatches.push("run.created のグラフから検査計画（Plan）を組み立てられません");
+  }
+  if (mismatches.length > 0 || enginePlan === undefined) {
+    return baseFail(mismatches, mismatches);
+  }
+
+  const state = foldEvents(first.runId, log);
+  const isImpl = plan.request.flow === "implement";
+  const lastTreeSha = treeFor(enginePlan, state, [], "main");
+  const expectedShip = {
+    policyDigest: expected.policyDigest,
+    toolchainDigest: first.data.env.toolchainDigest,
+    depsDigest: first.data.env.depsDigest,
+    checkSpecDigests: enginePlan.checkSpecDigests,
+  };
+
+  const reading: Reading = {
+    plan,
+    expected,
+    log,
+    first,
+    ir,
+    cast,
+    enginePlan,
+    state,
+    isImpl,
+    isChecks,
+    specFinishMode,
+    recipe,
+    lastTreeSha,
+    expectedShip,
+  };
+  const round = finalRoundOf(reading);
+  const scan = scanLog(reading, round);
+  const { traversedExhausted, runFailedEvent, usedAis } = scan;
+  const { summary, testAuthor, stepFacts, investigation, subjectSha } = workFactsOf(
+    reading,
+    scan,
+    customSteps,
+  );
+  const checks = checkFactsOf(reading, scan, commandSteps, reportTails);
+  const { configuredTests, passedTests, failedTests, notRunTests, commandFacts } = checks;
+  const stops = stopsOf(log);
+  const reviewFacts = reviewFactsOf(reading, scan, endOf(log));
+  const judge = judgeOf(log, scan.lastWorkSeq);
+  const { pushbackCount, human, humanApprovedInRun } = humanOf(
+    reading,
+    scan,
+    subjectSha,
+    exitApproval,
+    mismatches,
+  );
+
+  const exhausted =
+    stops.length > 0 || traversedExhausted || runFailedEvent?.data.cause?.why === "budget";
+  const effectiveRisk = riskOf(reading, risk);
+  const approvalMode = approvalModeOf(human, judge, specFinishMode);
+
+  const facts: DoOutcomeFacts = {
+    runId: plan.runId,
+    flow: plan.request.flow,
+    ...(plan.workflow === undefined ? {} : { workflow: { name: plan.workflow.name } }),
+    ...(stepFacts.length === 0 ? {} : { steps: stepFacts }),
+    ...(commandFacts === undefined ? {} : { commands: commandFacts }),
+    baseTreeSha: plan.baseTreeSha,
+    lastTreeSha,
+    subjectSha,
+    policyDigest: expected.policyDigest,
+    endedAt,
+    ...(summary === undefined ? {} : { summary }),
+    ...(testAuthor === undefined ? {} : { testAuthor }),
+    ...(investigation === undefined ? {} : { investigation }),
+    tests: {
+      configured: configuredTests,
+      passed: passedTests,
+      failed: failedTests,
+      notRun: notRunTests,
+    },
+    ...(reviewFacts === undefined ? {} : { review: reviewFacts }),
+    ...(judge === undefined ? {} : { judge }),
+    ...(human === undefined ? {} : { human }),
+    pushbackCount,
+    approvalMode,
+    exhausted,
+    stops,
+    usedAis,
+    ...(effectiveRisk === undefined ? {} : { risk: effectiveRisk }),
+    ...(dependencies === undefined || dependencies.kind === "none" ? {} : { dependencies }),
+  };
+
+  if (mismatches.length > 0) {
+    return { kind: "failed", reasons: mismatches, mismatches, facts };
+  }
+
+  return outcomeOf(
+    reading,
+    scan,
+    round,
+    checks,
+    facts,
+    humanApprovedInRun,
+    mismatches,
+    dependencies,
+  );
 };
