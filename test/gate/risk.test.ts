@@ -288,6 +288,113 @@ describe("Codex audit regressions: B1, B3, B4, B5, B8, N1", () => {
     expect(editedHelper.tier).toBe("tier1");
   });
 
+  it("does not take a document in a dot-prefixed directory for one", () => {
+    const { tier, reasons } = assessGateRisk({
+      changes: [{ status: "added", path: ".x/pay.md" }],
+      protectedPaths: [],
+      apiChanges: [],
+      changedLines: 1,
+      changedBytes: 1,
+    });
+    expect([tier, ...reasons]).toEqual(["tier1", "code changes outside docs/tests"]);
+  });
+
+  describe("a test that is taken away", () => {
+    const assess = (changes: Parameters<typeof assessGateRisk>[0]["changes"]) => {
+      const { tier, reasons } = assessGateRisk({
+        changes,
+        protectedPaths: [],
+        apiChanges: [],
+        changedLines: 1,
+        changedBytes: 1,
+      });
+      return [tier, ...reasons];
+    };
+
+    it("is tier2, by deletion or by a name that no longer runs", () => {
+      expect(assess([{ status: "deleted", path: "src/pay.test.ts" }])).toEqual([
+        "tier2",
+        "test files removed or moved: src/pay.test.ts",
+      ]);
+      expect(
+        assess([{ status: "renamed", oldPath: "src/pay.spec.ts", path: "docs/pay.md" }]),
+      ).toEqual(["tier2", "test files removed or moved: src/pay.spec.ts"]);
+      expect(
+        assess([{ status: "renamed", oldPath: "src/pay.test.ts", path: ".old/pay.test.ts" }]),
+      ).toEqual(["tier2", "test files removed or moved: src/pay.test.ts"]);
+    });
+
+    it("is named beside the code that is deleted with it", () => {
+      expect(
+        assess([
+          { status: "deleted", path: "src/pay.ts" },
+          { status: "deleted", path: "src/pay.test.ts" },
+        ]),
+      ).toEqual([
+        "tier2",
+        "source files deleted: src/pay.ts",
+        "test files removed or moved: src/pay.test.ts",
+      ]);
+    });
+
+    it("names every one of them once, however each went", () => {
+      expect(
+        assess([
+          { status: "deleted", path: "src/b.test.ts" },
+          { status: "deleted", path: "src/a.test.ts" },
+          { status: "renamed", oldPath: "src/a.test.ts", path: "src/c.test.ts" },
+          { status: "type_changed", path: "src/d.test.ts", replacedWithNonFile: true },
+        ]),
+      ).toEqual([
+        "tier2",
+        "symlink changed: src/d.test.ts",
+        "test files removed or moved: src/a.test.ts, src/b.test.ts, src/d.test.ts",
+      ]);
+    });
+
+    // Which names and places a runner looks at is the repository's own choice, and not known here.
+    it.each([
+      "test/pay.spec.ts",
+      "test/pay.test.tsx",
+      "test/pay.TEST.ts",
+      "test/pay.test.TS",
+      "test/.pay.test.ts",
+      "test/old/pay.test.ts",
+      "src/pay.test.ts",
+      "node_modules/pay.test.ts",
+    ])("is a test moved to %s, which may not be run", (path) => {
+      expect(assess([{ status: "renamed", oldPath: "test/pay.test.ts", path }])).toEqual([
+        "tier2",
+        "test files removed or moved: test/pay.test.ts",
+      ]);
+    });
+
+    it("is a test moved out of a directory that is itself named like one", () => {
+      expect(
+        assess([{ status: "renamed", oldPath: "b.test.d/a.spec.ts", path: "a.test.d/a.spec.ts" }]),
+      ).toEqual(["tier2", "test files removed or moved: b.test.d/a.spec.ts"]);
+    });
+
+    it("is not a test given another name in its place, a document, nor an edited test", () => {
+      const low = ["tier0", "small docs/tests-only change"];
+      for (const [oldPath, path] of [
+        ["test/pay.test.ts", "test/fee.test.ts"],
+        ["pay.spec.mjs", "fee.spec.mjs"],
+        ["src/pay.TEST.ts", "src/fee.TEST.ts"],
+        ["docs/pay.md", "docs/fee.md"],
+        ["docs/pay.md", "test/pay.test.ts"],
+      ] as const) {
+        expect(assess([{ status: "renamed", oldPath, path }])).toEqual(low);
+      }
+      expect(assess([{ status: "deleted", path: "docs/pay.md" }])).toEqual(low);
+      // Only a rename takes its old path away.
+      expect(
+        assess([{ status: "added", oldPath: "test/pay.test.ts", path: "src/pay.test.ts" }]),
+      ).toEqual(low);
+      expect(assess([{ status: "modified", path: "src/pay.test.ts" }])).toEqual(low);
+    });
+  });
+
   it.each([
     "src/auth/login.ts",
     "src/oauth-client.ts",

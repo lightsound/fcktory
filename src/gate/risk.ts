@@ -4,8 +4,8 @@
  *
  * Pure safety-core function: classifies the full change set (baseTreeSha -> sourceTreeSha)
  * into tier0 / tier1 / tier2 using protectedPaths (read by protects), auth/DB/migration,
- * manifest/lockfile, CI/infra/security patterns, public API export diffs, source deletions,
- * non-UTF-8 paths, binary files, and size limits (files, lines, bytes).
+ * manifest/lockfile, CI/infra/security patterns, public API export diffs, source and test
+ * deletions, non-UTF-8 paths, binary files, and size limits (files, lines, bytes).
  */
 
 import { matchGlob, protects } from "../sandbox/claude/secret-scan.ts";
@@ -243,6 +243,20 @@ const uniqueSorted = (values: Iterable<string>): ReadonlyArray<string> =>
 const matchesAnyIgnoreCase = (path: string, globs: ReadonlyArray<string>): boolean =>
   globs.some((glob) => matchGlob(glob, path, { ignoreCase: true }));
 
+/** Whether `path` is a JS/TS test file, by the name that test runners look for. */
+const isTestPath = (path: string): boolean => !DOT_SEGMENT_RE.test(path) && TEST_FILE_RE.test(path);
+
+/** A test's path without what comes before its ending: "src/pay.test.ts" is "src/.test.ts". */
+const withoutStem = (path: string): string =>
+  path.replace(/[^/]*(?=\.(?:test|spec)\.[^./]+$)/i, "");
+
+/**
+ * Whether a test renamed from `from` to `to` keeps what runners go by: its directory, and its
+ * ending to the letter. Any other move may end it: what a repository's runner takes is not known.
+ */
+const isRunLike = (from: string, to: string): boolean =>
+  isTestPath(to) && withoutStem(from) === withoutStem(to);
+
 /** Whether `path` belongs strictly to safe non-executable documentation or JS/TS test files. */
 export const isDocOrTestPath = (path: string): boolean => {
   if (DOT_SEGMENT_RE.test(path)) return false;
@@ -312,6 +326,15 @@ export const assessGateRisk = (input: GateRiskInput): GateRiskReport => {
       .map((entry) => entry.path),
   );
   const deletedSourcePaths = deletedPaths.filter((path) => !isDocOrTestPath(path));
+  const removedTestPaths = uniqueSorted(
+    input.changes.flatMap((entry) => {
+      if (entry.status === "deleted" || entry.replacedWithNonFile === true) return [entry.path];
+      const { oldPath } = entry;
+      return entry.status !== "renamed" || oldPath === undefined || isRunLike(oldPath, entry.path)
+        ? []
+        : [oldPath];
+    }),
+  ).filter(isTestPath);
   const publicApiChanges = uniqueSorted(
     input.apiChanges
       .filter((change) => !isDocOrTestPath(change.path))
@@ -351,6 +374,9 @@ export const assessGateRisk = (input: GateRiskInput): GateRiskReport => {
   }
   if (deletedSourcePaths.length > 0) {
     tier2Reasons.push(`source files deleted: ${deletedSourcePaths.join(", ")}`);
+  }
+  if (removedTestPaths.length > 0) {
+    tier2Reasons.push(`test files removed or moved: ${removedTestPaths.join(", ")}`);
   }
 
   if (tier2Reasons.length > 0) {
