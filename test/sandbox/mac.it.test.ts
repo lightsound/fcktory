@@ -397,41 +397,57 @@ await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     expect(out.stdin).toBe("go\nprompt");
   });
 
-  it("changes no file it may only read through a descriptor it may read with", async () => {
-    // F_MAKECOMPRESSED (80) empties a file and F_TRANSFEREXTENTS (110) moves blocks between two,
-    // each through a descriptor opened to read, and `(deny default)` does not refuse them.
-    // Prints the errno of each, 0 where it went through. fgetattrlist (228) reads the file's
-    // generation count, which F_MAKECOMPRESSED takes to know that the file is still the same.
+  it.each([
+    ["beside what it may write", "ro"],
+    ["inside what it may write", "work/ro"],
+  ])("changes no file it may only read through a read descriptor, %s", async (_, place) => {
+    // Three fcntls change a file through a descriptor opened to read, and `(deny default)` does
+    // not refuse them: 80 (F_MAKECOMPRESSED) empties it, 110 (F_TRANSFEREXTENTS) moves the blocks
+    // one file has past its end to another, and 64 (F_SETPROTECTIONCLASS) sets its class.
+    // Prints the errno of each (0: it went through) and whether the file is another after it.
+    // fgetattrlist (228) reads the generation count, which 80 takes to know the file is the same;
+    // 42 (F_PREALLOCATE) gives the donor blocks to move, for as long as `$own` is open.
     const script = `
-      my ($mode, $canary, $donor, $receiver) = @ARGV;
-      open(my $c, $mode, $canary) or die "canary: $!";
-      open(my $d, $mode, $donor) or die "donor: $!";
-      open(my $r, $mode, $receiver) or die "receiver: $!";
+      my ($canary, $donor, $receiver, $classed) = @ARGV;
+      open(my $own, "+<", $donor) or die "donor, to write: $!";
+      my $store = pack("Llqqq", 4, 3, 0, 65536, 0);
+      defined(fcntl($own, 42, $store)) or die "preallocate: $!";
+      open(my $c, "<", $canary) or die "canary: $!";
+      open(my $d, "<", $donor) or die "donor: $!";
+      open(my $r, "<", $receiver) or die "receiver: $!";
+      open(my $p, "<", $classed) or die "classed: $!";
       my $asked = pack("SSLLLLL", 5, 0, 0x80000, 0, 0, 0, 0);
       my $got = pack("LL", 0, 0);
       syscall(228, fileno($c), $asked, $got, length($got), 0x20) == 0 or die "generation: $!";
       my $generation = (unpack("LL", $got))[1];
-      print defined(fcntl($c, 80, $generation + 0)) ? 0 : $! + 0, "\n";
-      print defined(fcntl($d, 110, fileno($r) + 0)) ? 0 : $! + 0, "\n";`;
+      sub try_it {
+        my ($file, $command, $argument, $look) = @_;
+        my $before = $look->();
+        my $errno = defined(fcntl($file, $command, $argument + 0)) ? 0 : $! + 0;
+        print "$command: $errno ", ($look->() == $before ? "same" : "changed"), "\\n";
+      }
+      try_it($c, 80, $generation, sub { -s $c || 0 });
+      try_it($d, 110, fileno($r), sub { (stat($r))[12] });
+      try_it($p, 64, 1, sub { fcntl($p, 63, 0) + 0 });`;
     const base = realpathSync(mkdtempSync(join(tmpdir(), "fcntl-")));
     try {
       const files = (name: string) => {
-        const [ro, work] = [join(base, name, "ro"), join(base, name, "work")];
+        const [ro, work] = [join(base, name, place), join(base, name, "work")];
         for (const dir of [ro, work]) mkdirSync(dir, { recursive: true });
-        const paths = [join(ro, "canary"), join(work, "donor"), join(ro, "receiver")] as const;
+        const paths = [
+          join(ro, "canary"),
+          join(work, "donor"),
+          join(ro, "receiver"),
+          join(ro, "classed"),
+        ];
         for (const path of paths) writeFileSync(path, "as it was\n");
         return { ro, work, paths };
       };
-      // With no box, the first does empty a file: the script does what it says.
+      // With no box each of them goes through: the script does what it says.
       const free = files("free");
-      const [emptied, moved] = execFileSync("/usr/bin/perl", ["-e", script, "+<", ...free.paths], {
-        encoding: "utf8",
-      })
-        .trim()
-        .split("\n");
-      expect(emptied).toBe("0");
-      expect(readFileSync(free.paths[0], "utf8")).toBe("");
-      expect(moved).not.toBe("1");
+      expect(
+        execFileSync("/usr/bin/perl", ["-e", script, ...free.paths], { encoding: "utf8" }),
+      ).toBe("80: 0 changed\n110: 0 changed\n64: 0 changed\n");
 
       const boxed = files("boxed");
       const ran = await Effect.runPromise(
@@ -439,11 +455,11 @@ await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
           Effect.gen(function* () {
             const box = yield* (yield* SandboxDriver).open({
               id: `fcntl-${process.pid}`,
-              argv: ["/usr/bin/perl", "-e", script, "<", ...boxed.paths],
+              argv: ["/usr/bin/perl", "-e", script, ...boxed.paths],
               cwd: boxed.work,
               mounts: [
-                { host: boxed.ro, box: boxed.ro, mode: "ro" },
                 { host: boxed.work, box: boxed.work, mode: "rw" },
+                { host: boxed.ro, box: boxed.ro, mode: "ro" },
               ],
               hide: [],
               env: { PATH: "/usr/bin:/bin" },
@@ -468,14 +484,14 @@ await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
       );
       expect({
         code: ran.exit.code,
-        errnos: ran.stdout,
+        stdout: ran.stdout,
         stderr: ran.stderr,
         files: boxed.paths.map((path) => readFileSync(path, "utf8")),
       }).toEqual({
         code: 0,
-        errnos: "1\n1\n", // EPERM
+        stdout: "80: 1 same\n110: 1 same\n64: 1 same\n", // EPERM
         stderr: "",
-        files: ["as it was\n", "as it was\n", "as it was\n"],
+        files: boxed.paths.map(() => "as it was\n"),
       });
     } finally {
       rmSync(base, { recursive: true, force: true });
