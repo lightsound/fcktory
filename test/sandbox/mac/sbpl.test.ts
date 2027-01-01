@@ -28,6 +28,7 @@ const HEAD = `(version 1)
 (allow file-write-data (literal "/dev/null") (literal "/dev/dtracehelper"))
 (allow file-ioctl (literal "/dev/dtracehelper"))
 (deny process-exec (literal "/bin/launchctl"))
+(deny system-fcntl (fcntl-command 80 110))
 `;
 const PREFERENCES = `(allow file-read-metadata (literal "/etc"))
 (allow mach-lookup (global-name "com.apple.cfprefsd.daemon") (global-name "com.apple.cfprefsd.agent"))

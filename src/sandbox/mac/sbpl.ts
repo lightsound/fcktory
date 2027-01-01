@@ -31,6 +31,9 @@ interface ProfileInput {
  * one (claude/adapter.ts), and a shell's `<(…)` is one.
  * `launchctl` is refused as a speed bump only: launchd's GUI domain stays readable
  * through the inherited bootstrap port (capabilities.hidesHostServices is false).
+ * Fcntls 80 (F_MAKECOMPRESSED, which empties a file) and 110 (F_TRANSFEREXTENTS) change a file
+ * through a descriptor opened to read. Neither `(deny default)` nor a denied `file-write*`
+ * covers them, so they are refused by name.
  */
 const SYSTEM = `(allow process-exec process-fork)
 (allow signal process-info* (target same-sandbox))
@@ -43,6 +46,7 @@ const SYSTEM = `(allow process-exec process-fork)
 (allow file-write-data (literal "/dev/null") (literal "/dev/dtracehelper"))
 (allow file-ioctl (literal "/dev/dtracehelper"))
 (deny process-exec (literal "/bin/launchctl"))
+(deny system-fcntl (fcntl-command 80 110))
 `;
 
 /** `/etc` is a link to `/private/etc`: following it takes its metadata, not its contents. */
