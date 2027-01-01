@@ -426,7 +426,11 @@ await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
         my $errno = defined(fcntl($file, $command, $argument + 0)) ? 0 : $! + 0;
         print "$command: $errno ", ($look->() == $before ? "same" : "changed"), "\\n";
       }
-      try_it($c, 80, $generation, sub { -s $c || 0 });
+      # Once looked at, the size stays the old one until the file is opened again: read it anew.
+      try_it($c, 80, $generation, sub {
+        open(my $again, "<", $canary) or die "canary, again: $!";
+        length(join("", <$again>));
+      });
       try_it($d, 110, fileno($r), sub { (stat($r))[12] });
       try_it($p, 64, 1, sub { fcntl($p, 63, 0) + 0 });`;
     const base = realpathSync(mkdtempSync(join(tmpdir(), "fcntl-")));
