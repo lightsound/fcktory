@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -394,6 +395,111 @@ await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     expect(out.env).toEqual({ PATH: "/usr/bin:/bin", A: "it's $HOME" });
     expect(out.fd3).not.toBe("open");
     expect(out.stdin).toBe("go\nprompt");
+  });
+
+  it.each([
+    ["beside what it may write", "ro"],
+    ["inside what it may write", "work/ro"],
+  ])("changes no file it may only read through a read descriptor, %s", async (_, place) => {
+    // Three fcntls change a file through a descriptor opened to read, and `(deny default)` does
+    // not refuse them: 80 (F_MAKECOMPRESSED) empties it, 110 (F_TRANSFEREXTENTS) moves the blocks
+    // one file has past its end to another, and 64 (F_SETPROTECTIONCLASS) sets its class.
+    // Prints the errno of each (0: it went through) and whether the file is another after it.
+    // fgetattrlist (228) reads the generation count, which 80 takes to know the file is the same;
+    // 42 (F_PREALLOCATE) gives the donor blocks to move, for as long as `$own` is open.
+    const script = `
+      my ($canary, $donor, $receiver, $classed) = @ARGV;
+      open(my $own, "+<", $donor) or die "donor, to write: $!";
+      my $store = pack("Llqqq", 4, 3, 0, 65536, 0);
+      defined(fcntl($own, 42, $store)) or die "preallocate: $!";
+      open(my $c, "<", $canary) or die "canary: $!";
+      open(my $d, "<", $donor) or die "donor: $!";
+      open(my $r, "<", $receiver) or die "receiver: $!";
+      open(my $p, "<", $classed) or die "classed: $!";
+      my $asked = pack("SSLLLLL", 5, 0, 0x80000, 0, 0, 0, 0);
+      my $got = pack("LL", 0, 0);
+      syscall(228, fileno($c), $asked, $got, length($got), 0x20) == 0 or die "generation: $!";
+      my $generation = (unpack("LL", $got))[1];
+      sub try_it {
+        my ($file, $command, $argument, $look) = @_;
+        my $before = $look->();
+        my $errno = defined(fcntl($file, $command, $argument + 0)) ? 0 : $! + 0;
+        print "$command: $errno ", ($look->() == $before ? "same" : "changed"), "\\n";
+      }
+      # Once looked at, the size stays the old one until the file is opened again: read it anew.
+      try_it($c, 80, $generation, sub {
+        open(my $again, "<", $canary) or die "canary, again: $!";
+        length(join("", <$again>));
+      });
+      try_it($d, 110, fileno($r), sub { (stat($r))[12] });
+      try_it($p, 64, 1, sub { fcntl($p, 63, 0) + 0 });`;
+    const base = realpathSync(mkdtempSync(join(tmpdir(), "fcntl-")));
+    try {
+      const files = (name: string) => {
+        const [ro, work] = [join(base, name, place), join(base, name, "work")];
+        for (const dir of [ro, work]) mkdirSync(dir, { recursive: true });
+        const paths = [
+          join(ro, "canary"),
+          join(work, "donor"),
+          join(ro, "receiver"),
+          join(ro, "classed"),
+        ];
+        for (const path of paths) writeFileSync(path, "as it was\n");
+        return { ro, work, paths };
+      };
+      // With no box each of them goes through: the script does what it says.
+      const free = files("free");
+      expect(
+        execFileSync("/usr/bin/perl", ["-e", script, ...free.paths], { encoding: "utf8" }),
+      ).toBe("80: 0 changed\n110: 0 changed\n64: 0 changed\n");
+
+      const boxed = files("boxed");
+      const ran = await Effect.runPromise(
+        Effect.scoped(
+          Effect.gen(function* () {
+            const box = yield* (yield* SandboxDriver).open({
+              id: `fcntl-${process.pid}`,
+              argv: ["/usr/bin/perl", "-e", script, ...boxed.paths],
+              cwd: boxed.work,
+              mounts: [
+                { host: boxed.work, box: boxed.work, mode: "rw" },
+                { host: boxed.ro, box: boxed.ro, mode: "ro" },
+              ],
+              hide: [],
+              env: { PATH: "/usr/bin:/bin" },
+              network: { kind: "none" },
+              limits: {
+                memoryMaxBytes: 2 ** 28,
+                tasksMax: 16,
+                cpuQuotaPercent: 50,
+                runtimeMaxSec: 30,
+              },
+            });
+            yield* box.closeStdin;
+            const [stdout, stderr] = yield* Effect.all(
+              [Stream.runCollect(box.stdout), Stream.runCollect(box.stderr)],
+              { concurrency: "unbounded" },
+            );
+            const text = (chunks: ReadonlyArray<Uint8Array>) =>
+              Buffer.concat(chunks).toString("utf8");
+            return { exit: yield* box.exit, stdout: text(stdout), stderr: text(stderr) };
+          }),
+        ).pipe(Effect.provide(macSeatbeltDriver())),
+      );
+      expect({
+        code: ran.exit.code,
+        stdout: ran.stdout,
+        stderr: ran.stderr,
+        files: boxed.paths.map((path) => readFileSync(path, "utf8")),
+      }).toEqual({
+        code: 0,
+        stdout: "80: 1 same\n110: 1 same\n64: 1 same\n", // EPERM
+        stderr: "",
+        files: boxed.paths.map(() => "as it was\n"),
+      });
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 
   describe("a box that serves on loopback (M4-2i-1)", () => {

@@ -28,6 +28,7 @@ const HEAD = `(version 1)
 (allow file-write-data (literal "/dev/null") (literal "/dev/dtracehelper"))
 (allow file-ioctl (literal "/dev/dtracehelper"))
 (deny process-exec (literal "/bin/launchctl"))
+(deny system-fcntl (fcntl-command 64 80 110))
 `;
 const PREFERENCES = `(allow file-read-metadata (literal "/etc"))
 (allow mach-lookup (global-name "com.apple.cfprefsd.daemon") (global-name "com.apple.cfprefsd.agent"))
@@ -68,6 +69,20 @@ describe("buildSeatbeltProfile", () => {
 
   it("starts from deny default", () => {
     expect(profile.startsWith("(version 1)\n(deny default)\n")).toBe(true);
+  });
+
+  it("refuses the fcntls that change a file through a read descriptor, whatever a box asks", () => {
+    for (const network of [
+      { kind: "none" as const },
+      { kind: "loopback" as const },
+      { kind: "proxy" as const, port: 49152 },
+    ]) {
+      const asked = { preferences: true, servesLoopback: true, appPorts: [5173], brokers: ["/b"] };
+      const rules = buildSeatbeltProfile({ ...INPUT, network, ...asked }).profile.split("\n");
+      expect(rules.filter((rule) => rule.includes("system-fcntl"))).toEqual([
+        "(deny system-fcntl (fcntl-command 64 80 110))",
+      ]);
+    }
   });
 
   it("lets a box reach the preferences service only when it asks (M4-2c), and never read any", () => {
