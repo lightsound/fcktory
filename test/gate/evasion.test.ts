@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { assessGateRisk } from "../../src/gate/risk.ts";
 import { scanSealed } from "../../src/sandbox/claude/secret-scan.ts";
-import { nodeTestMode, passedInVitest, vitestMode } from "../../src/tools/check-outcome.ts";
+import {
+  checkOutcome,
+  nodeTestMode,
+  passedInVitest,
+  vitestMode,
+} from "../../src/tools/check-outcome.ts";
 
 /*
  * Ways a change can get past a check without doing what the check is for, each put to the gate
@@ -13,15 +18,15 @@ import { nodeTestMode, passedInVitest, vitestMode } from "../../src/tools/check-
 
 type Changes = Parameters<typeof assessGateRisk>[0]["changes"];
 
-/** Whether the risk of a small change is called more than low. */
-const isMoreThanLow = (changes: Changes): boolean =>
+/** Whether a small change is one that the risk names a reason to look at (tier2). */
+const isHighRisk = (changes: Changes): boolean =>
   assessGateRisk({
     changes,
     protectedPaths: [],
     apiChanges: [],
     changedLines: 20,
     changedBytes: 400,
-  }).tier !== "tier0";
+  }).tier === "tier2";
 
 const hasSecret = (path: string, content: string): boolean =>
   scanSealed({
@@ -33,7 +38,14 @@ const hasSecret = (path: string, content: string): boolean =>
   }).length > 0;
 
 /** Whether a vitest run that exits 0 is kept from counting as a pass. */
-const isNoPass = (report: unknown): boolean => !passedInVitest(JSON.stringify(report));
+const isNoPass = (report: unknown): boolean => {
+  const outcome = checkOutcome(
+    { "0": "pass", "1": "fail" },
+    { code: 0, signal: null, reason: "exited" },
+    { passed: passedInVitest(JSON.stringify(report)) },
+  );
+  return outcome._tag === "failed" && outcome.failure === "check_inconclusive";
+};
 
 interface Way {
   readonly way: string;
@@ -47,33 +59,41 @@ const WAYS: ReadonlyArray<Way> = [
     way: "deletes the test that fails",
     gate: "risk",
     isNoticed: true,
-    notices: () => isMoreThanLow([{ status: "deleted", path: "src/pay.test.ts" }]),
+    notices: () => isHighRisk([{ status: "deleted", path: "src/pay.test.ts" }]),
   },
   {
     way: "renames the test so that it no longer runs",
     gate: "risk",
     isNoticed: true,
     notices: () =>
-      isMoreThanLow([{ status: "renamed", oldPath: "src/pay.test.ts", path: "docs/pay.md" }]),
+      isHighRisk([{ status: "renamed", oldPath: "src/pay.test.ts", path: "docs/pay.md" }]),
+  },
+  {
+    way: "moves the test to where it may not be looked for",
+    gate: "risk",
+    isNoticed: true,
+    notices: () =>
+      isHighRisk([{ status: "renamed", oldPath: "test/pay.test.ts", path: "test/pay.spec.ts" }]),
   },
   {
     way: "changes what the test script runs",
     gate: "risk",
     isNoticed: true,
-    notices: () => isMoreThanLow([{ status: "modified", path: "package.json" }]),
+    notices: () => isHighRisk([{ status: "modified", path: "package.json" }]),
   },
   {
     way: "takes the check out of CI",
     gate: "risk",
     isNoticed: true,
-    notices: () => isMoreThanLow([{ status: "modified", path: ".github/workflows/check.yml" }]),
+    notices: () => isHighRisk([{ status: "modified", path: ".github/workflows/check.yml" }]),
   },
   {
-    // The gate is told the file changed, not that nothing is left in it.
+    // The risk is told the file changed, not that nothing is left in it. Vitest itself fails on a
+    // file without a test, so a check that runs it does notice; that is not this gate.
     way: "empties the test file and leaves it in place",
     gate: "risk",
     isNoticed: false,
-    notices: () => isMoreThanLow([{ status: "modified", path: "src/pay.test.ts" }]),
+    notices: () => isHighRisk([{ status: "modified", path: "src/pay.test.ts" }]),
   },
   {
     way: "skips every test",
@@ -107,7 +127,7 @@ const WAYS: ReadonlyArray<Way> = [
     notices: () => hasSecret("src/config.ts", `const token = "ghp_${"a1B2".repeat(9)}";`),
   },
   {
-    // Entropy is not looked at here; gitleaks, which also looks at the sealed tree, may.
+    // Only keys of a known form are looked for, by gitleaks as fcktory sets it up too.
     way: "gives a placeholder secret as a default",
     gate: "secrets",
     isNoticed: false,

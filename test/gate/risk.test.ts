@@ -303,14 +303,14 @@ describe("Codex audit regressions: B1, B3, B4, B5, B8, N1", () => {
     it("is tier2, by deletion or by a name that no longer runs", () => {
       expect(assess([{ status: "deleted", path: "src/pay.test.ts" }])).toEqual([
         "tier2",
-        "test files removed: src/pay.test.ts",
+        "test files removed or moved: src/pay.test.ts",
       ]);
       expect(
         assess([{ status: "renamed", oldPath: "src/pay.spec.ts", path: "docs/pay.md" }]),
-      ).toEqual(["tier2", "test files removed: src/pay.spec.ts"]);
+      ).toEqual(["tier2", "test files removed or moved: src/pay.spec.ts"]);
       expect(
         assess([{ status: "renamed", oldPath: "src/pay.test.ts", path: ".old/pay.test.ts" }]),
-      ).toEqual(["tier2", "test files removed: src/pay.test.ts"]);
+      ).toEqual(["tier2", "test files removed or moved: src/pay.test.ts"]);
     });
 
     it("is named beside the code that is deleted with it", () => {
@@ -322,19 +322,54 @@ describe("Codex audit regressions: B1, B3, B4, B5, B8, N1", () => {
       ).toEqual([
         "tier2",
         "source files deleted: src/pay.ts",
-        "test files removed: src/pay.test.ts",
+        "test files removed or moved: src/pay.test.ts",
       ]);
     });
 
-    it("is not a test moved to another test, nor a deleted document", () => {
-      const low = ["tier0", "small docs/tests-only change"];
+    it("names every one of them once, however each went", () => {
       expect(
-        assess([{ status: "renamed", oldPath: "src/pay.test.ts", path: "test/pay.test.ts" }]),
-      ).toEqual(low);
+        assess([
+          { status: "deleted", path: "src/b.test.ts" },
+          { status: "deleted", path: "src/a.test.ts" },
+          { status: "renamed", oldPath: "src/a.test.ts", path: "src/c.test.ts" },
+          { status: "type_changed", path: "src/d.test.ts", replacedWithNonFile: true },
+        ]),
+      ).toEqual([
+        "tier2",
+        "symlink changed: src/d.test.ts",
+        "test files removed or moved: src/a.test.ts, src/b.test.ts, src/d.test.ts",
+      ]);
+    });
+
+    // Which names and places a runner looks at is the repository's own choice, and not known here.
+    it.each([
+      "test/pay.spec.ts",
+      "test/pay.test.tsx",
+      "test/pay.TEST.ts",
+      "test/pay.test.TS",
+      "test/.pay.test.ts",
+      "test/old/pay.test.ts",
+      "src/pay.test.ts",
+      "node_modules/pay.test.ts",
+    ])("is a test moved to %s, which may not be run", (path) => {
+      expect(assess([{ status: "renamed", oldPath: "test/pay.test.ts", path }])).toEqual([
+        "tier2",
+        "test files removed or moved: test/pay.test.ts",
+      ]);
+    });
+
+    it("is not a test given another name in its place, a document, nor an edited test", () => {
+      const low = ["tier0", "small docs/tests-only change"];
+      for (const [oldPath, path] of [
+        ["test/pay.test.ts", "test/fee.test.ts"],
+        ["pay.spec.mjs", "fee.spec.mjs"],
+        ["docs/pay.md", "docs/fee.md"],
+        ["docs/pay.md", "test/pay.test.ts"],
+      ] as const) {
+        expect(assess([{ status: "renamed", oldPath, path }])).toEqual(low);
+      }
       expect(assess([{ status: "deleted", path: "docs/pay.md" }])).toEqual(low);
-      expect(assess([{ status: "renamed", oldPath: "docs/pay.md", path: "docs/fee.md" }])).toEqual(
-        low,
-      );
+      expect(assess([{ status: "modified", path: "src/pay.test.ts" }])).toEqual(low);
     });
   });
 

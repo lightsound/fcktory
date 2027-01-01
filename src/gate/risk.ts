@@ -246,6 +246,17 @@ const matchesAnyIgnoreCase = (path: string, globs: ReadonlyArray<string>): boole
 /** Whether `path` is a JS/TS test file, by the name that test runners look for. */
 const isTestPath = (path: string): boolean => !DOT_SEGMENT_RE.test(path) && TEST_FILE_RE.test(path);
 
+/** A test's path without what comes before its ending: "src/pay.test.ts" is "src/.test.ts". */
+const withoutStem = (path: string): string =>
+  path.replace(/[^/]*(?=\.(?:test|spec)\.[^./]+$)/i, "");
+
+/**
+ * Whether a test renamed from `from` to `to` keeps what runners go by: its directory, and its
+ * ending to the letter. Any other move may end it: what a repository's runner takes is not known.
+ */
+const isRunLike = (from: string, to: string): boolean =>
+  isTestPath(to) && withoutStem(from) === withoutStem(to);
+
 /** Whether `path` belongs strictly to safe non-executable documentation or JS/TS test files. */
 export const isDocOrTestPath = (path: string): boolean => {
   if (DOT_SEGMENT_RE.test(path)) return false;
@@ -315,13 +326,15 @@ export const assessGateRisk = (input: GateRiskInput): GateRiskReport => {
       .map((entry) => entry.path),
   );
   const deletedSourcePaths = deletedPaths.filter((path) => !isDocOrTestPath(path));
-  // A test moved to another test still runs; under any other name it is gone.
-  const movedTests = new Set(
-    input.changes.flatMap((entry) =>
-      entry.status === "renamed" && isTestPath(entry.path) ? [entry.oldPath] : [],
-    ),
-  );
-  const removedTestPaths = deletedPaths.filter((path) => isTestPath(path) && !movedTests.has(path));
+  const removedTestPaths = uniqueSorted(
+    input.changes.flatMap((entry) => {
+      if (entry.status === "deleted" || entry.replacedWithNonFile === true) return [entry.path];
+      const { oldPath } = entry;
+      return entry.status !== "renamed" || oldPath === undefined || isRunLike(oldPath, entry.path)
+        ? []
+        : [oldPath];
+    }),
+  ).filter(isTestPath);
   const publicApiChanges = uniqueSorted(
     input.apiChanges
       .filter((change) => !isDocOrTestPath(change.path))
@@ -363,7 +376,7 @@ export const assessGateRisk = (input: GateRiskInput): GateRiskReport => {
     tier2Reasons.push(`source files deleted: ${deletedSourcePaths.join(", ")}`);
   }
   if (removedTestPaths.length > 0) {
-    tier2Reasons.push(`test files removed: ${removedTestPaths.join(", ")}`);
+    tier2Reasons.push(`test files removed or moved: ${removedTestPaths.join(", ")}`);
   }
 
   if (tier2Reasons.length > 0) {
