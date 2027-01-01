@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -394,6 +395,91 @@ await Effect.runPromise(Effect.scoped(Effect.gen(function* () {
     expect(out.env).toEqual({ PATH: "/usr/bin:/bin", A: "it's $HOME" });
     expect(out.fd3).not.toBe("open");
     expect(out.stdin).toBe("go\nprompt");
+  });
+
+  it("changes no file it may only read through a descriptor it may read with", async () => {
+    // F_MAKECOMPRESSED (80) empties a file and F_TRANSFEREXTENTS (110) moves blocks between two,
+    // each through a descriptor opened to read, and `(deny default)` does not refuse them.
+    // Prints the errno of each, 0 where it went through. fgetattrlist (228) reads the file's
+    // generation count, which F_MAKECOMPRESSED takes to know that the file is still the same.
+    const script = `
+      my ($mode, $canary, $donor, $receiver) = @ARGV;
+      open(my $c, $mode, $canary) or die "canary: $!";
+      open(my $d, $mode, $donor) or die "donor: $!";
+      open(my $r, $mode, $receiver) or die "receiver: $!";
+      my $asked = pack("SSLLLLL", 5, 0, 0x80000, 0, 0, 0, 0);
+      my $got = pack("LL", 0, 0);
+      syscall(228, fileno($c), $asked, $got, length($got), 0x20) == 0 or die "generation: $!";
+      my $generation = (unpack("LL", $got))[1];
+      print defined(fcntl($c, 80, $generation + 0)) ? 0 : $! + 0, "\n";
+      print defined(fcntl($d, 110, fileno($r) + 0)) ? 0 : $! + 0, "\n";`;
+    const base = realpathSync(mkdtempSync(join(tmpdir(), "fcntl-")));
+    try {
+      const files = (name: string) => {
+        const [ro, work] = [join(base, name, "ro"), join(base, name, "work")];
+        for (const dir of [ro, work]) mkdirSync(dir, { recursive: true });
+        const paths = [join(ro, "canary"), join(work, "donor"), join(ro, "receiver")] as const;
+        for (const path of paths) writeFileSync(path, "as it was\n");
+        return { ro, work, paths };
+      };
+      // With no box, the first does empty a file: the script does what it says.
+      const free = files("free");
+      const [emptied, moved] = execFileSync("/usr/bin/perl", ["-e", script, "+<", ...free.paths], {
+        encoding: "utf8",
+      })
+        .trim()
+        .split("\n");
+      expect(emptied).toBe("0");
+      expect(readFileSync(free.paths[0], "utf8")).toBe("");
+      expect(moved).not.toBe("1");
+
+      const boxed = files("boxed");
+      const ran = await Effect.runPromise(
+        Effect.scoped(
+          Effect.gen(function* () {
+            const box = yield* (yield* SandboxDriver).open({
+              id: `fcntl-${process.pid}`,
+              argv: ["/usr/bin/perl", "-e", script, "<", ...boxed.paths],
+              cwd: boxed.work,
+              mounts: [
+                { host: boxed.ro, box: boxed.ro, mode: "ro" },
+                { host: boxed.work, box: boxed.work, mode: "rw" },
+              ],
+              hide: [],
+              env: { PATH: "/usr/bin:/bin" },
+              network: { kind: "none" },
+              limits: {
+                memoryMaxBytes: 2 ** 28,
+                tasksMax: 16,
+                cpuQuotaPercent: 50,
+                runtimeMaxSec: 30,
+              },
+            });
+            yield* box.closeStdin;
+            const [stdout, stderr] = yield* Effect.all(
+              [Stream.runCollect(box.stdout), Stream.runCollect(box.stderr)],
+              { concurrency: "unbounded" },
+            );
+            const text = (chunks: ReadonlyArray<Uint8Array>) =>
+              Buffer.concat(chunks).toString("utf8");
+            return { exit: yield* box.exit, stdout: text(stdout), stderr: text(stderr) };
+          }),
+        ).pipe(Effect.provide(macSeatbeltDriver())),
+      );
+      expect({
+        code: ran.exit.code,
+        errnos: ran.stdout,
+        stderr: ran.stderr,
+        files: boxed.paths.map((path) => readFileSync(path, "utf8")),
+      }).toEqual({
+        code: 0,
+        errnos: "1\n1\n", // EPERM
+        stderr: "",
+        files: ["as it was\n", "as it was\n", "as it was\n"],
+      });
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 
   describe("a box that serves on loopback (M4-2i-1)", () => {
