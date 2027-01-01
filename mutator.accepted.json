@@ -1026,5 +1026,13 @@
   "1f1ihrt31rn": {
     "reason": "HIDING: one character at a time takes out the same ones at the same places; the + is for speed only (ledger 2026-12-22-m4-2b, mutation section)",
     "where": "src/sandbox/claude/secret-scan.ts:159:23 /[\\p{Cc}\\p{Cf}]+/gu -> /[\\p{Cc}\\p{Cf}]/gu"
+  },
+  "285qe3c6a13": {
+    "reason": "withoutStem: both sides are tests, so the same text stands in both and compares the same (ledger 2027-01-02-test-removal)",
+    "where": "src/gate/risk.ts:251:54 \"\" -> \"Stryker was here!\""
+  },
+  "29b8wqoox8k": {
+    "reason": "removedTestPaths: what is added is no test path, and isTestPath takes it out again (ledger 2027-01-02-test-removal)",
+    "where": "src/gate/risk.ts:334:11 [] -> [\"Stryker was here!\"]"
   }
 }
