@@ -288,6 +288,56 @@ describe("Codex audit regressions: B1, B3, B4, B5, B8, N1", () => {
     expect(editedHelper.tier).toBe("tier1");
   });
 
+  describe("a test that is taken away", () => {
+    const assess = (changes: Parameters<typeof assessGateRisk>[0]["changes"]) => {
+      const { tier, reasons } = assessGateRisk({
+        changes,
+        protectedPaths: [],
+        apiChanges: [],
+        changedLines: 1,
+        changedBytes: 1,
+      });
+      return [tier, ...reasons];
+    };
+
+    it("is tier2, by deletion or by a name that no longer runs", () => {
+      expect(assess([{ status: "deleted", path: "src/pay.test.ts" }])).toEqual([
+        "tier2",
+        "test files removed: src/pay.test.ts",
+      ]);
+      expect(
+        assess([{ status: "renamed", oldPath: "src/pay.spec.ts", path: "docs/pay.md" }]),
+      ).toEqual(["tier2", "test files removed: src/pay.spec.ts"]);
+      expect(
+        assess([{ status: "renamed", oldPath: "src/pay.test.ts", path: ".old/pay.test.ts" }]),
+      ).toEqual(["tier2", "test files removed: src/pay.test.ts"]);
+    });
+
+    it("is named beside the code that is deleted with it", () => {
+      expect(
+        assess([
+          { status: "deleted", path: "src/pay.ts" },
+          { status: "deleted", path: "src/pay.test.ts" },
+        ]),
+      ).toEqual([
+        "tier2",
+        "source files deleted: src/pay.ts",
+        "test files removed: src/pay.test.ts",
+      ]);
+    });
+
+    it("is not a test moved to another test, nor a deleted document", () => {
+      const low = ["tier0", "small docs/tests-only change"];
+      expect(
+        assess([{ status: "renamed", oldPath: "src/pay.test.ts", path: "test/pay.test.ts" }]),
+      ).toEqual(low);
+      expect(assess([{ status: "deleted", path: "docs/pay.md" }])).toEqual(low);
+      expect(assess([{ status: "renamed", oldPath: "docs/pay.md", path: "docs/fee.md" }])).toEqual(
+        low,
+      );
+    });
+  });
+
   it.each([
     "src/auth/login.ts",
     "src/oauth-client.ts",

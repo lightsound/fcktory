@@ -4,8 +4,8 @@
  *
  * Pure safety-core function: classifies the full change set (baseTreeSha -> sourceTreeSha)
  * into tier0 / tier1 / tier2 using protectedPaths (read by protects), auth/DB/migration,
- * manifest/lockfile, CI/infra/security patterns, public API export diffs, source deletions,
- * non-UTF-8 paths, binary files, and size limits (files, lines, bytes).
+ * manifest/lockfile, CI/infra/security patterns, public API export diffs, source and test
+ * deletions, non-UTF-8 paths, binary files, and size limits (files, lines, bytes).
  */
 
 import { matchGlob, protects } from "../sandbox/claude/secret-scan.ts";
@@ -243,6 +243,9 @@ const uniqueSorted = (values: Iterable<string>): ReadonlyArray<string> =>
 const matchesAnyIgnoreCase = (path: string, globs: ReadonlyArray<string>): boolean =>
   globs.some((glob) => matchGlob(glob, path, { ignoreCase: true }));
 
+/** Whether `path` is a JS/TS test file, by the name that test runners look for. */
+const isTestPath = (path: string): boolean => !DOT_SEGMENT_RE.test(path) && TEST_FILE_RE.test(path);
+
 /** Whether `path` belongs strictly to safe non-executable documentation or JS/TS test files. */
 export const isDocOrTestPath = (path: string): boolean => {
   if (DOT_SEGMENT_RE.test(path)) return false;
@@ -312,6 +315,13 @@ export const assessGateRisk = (input: GateRiskInput): GateRiskReport => {
       .map((entry) => entry.path),
   );
   const deletedSourcePaths = deletedPaths.filter((path) => !isDocOrTestPath(path));
+  // A test moved to another test still runs; under any other name it is gone.
+  const movedTests = new Set(
+    input.changes.flatMap((entry) =>
+      entry.status === "renamed" && isTestPath(entry.path) ? [entry.oldPath] : [],
+    ),
+  );
+  const removedTestPaths = deletedPaths.filter((path) => isTestPath(path) && !movedTests.has(path));
   const publicApiChanges = uniqueSorted(
     input.apiChanges
       .filter((change) => !isDocOrTestPath(change.path))
@@ -351,6 +361,9 @@ export const assessGateRisk = (input: GateRiskInput): GateRiskReport => {
   }
   if (deletedSourcePaths.length > 0) {
     tier2Reasons.push(`source files deleted: ${deletedSourcePaths.join(", ")}`);
+  }
+  if (removedTestPaths.length > 0) {
+    tier2Reasons.push(`test files removed: ${removedTestPaths.join(", ")}`);
   }
 
   if (tier2Reasons.length > 0) {
